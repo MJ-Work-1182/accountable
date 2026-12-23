@@ -288,7 +288,7 @@ backend/accountable/
   main.py                         app, trusted hosts, JSON-only check, routers, startup seeding
   db.py                           engine, foreign keys on, database path, create tables
   tables.py                       SQLAlchemy Core tables
-  schemas.py                      Pydantic request and reply models
+  schemas/                        Pydantic request and reply models, one file per area to match routes/, plus common.py for money and error messages
   rules.py                        stages, usual probabilities, late, expected revenue, apply_stage_change
   timeline.py                     merged timelines and last activity
   dashboard.py                    dashboard figures and the funnel

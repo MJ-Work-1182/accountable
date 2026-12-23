@@ -8,4 +8,6 @@ The MVP is in the Design stage, on the `mvp` branch. No code yet.
 - Done: mockup 4, `4-workbench-plus`, made from the owner's feedback: mockup 3's look and pipeline, mockup 2's revenue and won-and-lost charts, an improved funnel (joined shape, value dropped per step, weakest step, win rate), and a follow-ups pane that folds to a strip (`?pane=closed`). Screenshots of the dashboard open and folded, and of the pipeline.
 - Done: `docs/spec.md` records mockup 4 under "Chosen design", with the reasons. H1, H6 and H7 are updated, H7a is new, and the shell, dashboard, pipeline, type, tokens, charts and motion sections now match mockup 4.
 - Done: the owner confirmed mockup 4 as the chosen design on 23 Dec 2026.
-- Next: start the build, following `docs/spec.md` and mockup 4.
+- Done: `docs/plan.md` written, with the files that change, nine phases of work, the risks and the tests that prove it.
+- Done: `docs/plan.md` gained Foundation rules (SQLite only in `db.py`, code grouped by area, no layers or generic CRUD, `today` passed in, nothing for undesigned features), two matching risks and a check at the end of each phase. `docs/spec.md` now splits `schemas/` by area.
+- Next: the owner questions the plan, then a fresh session builds the MVP from it.
