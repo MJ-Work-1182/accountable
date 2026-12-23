@@ -63,3 +63,25 @@ def test_limit_and_offset(client):
 def test_timeline_for_a_missing_record(client):
     assert client.get("/api/deals/999/timeline").status_code == 404
     assert client.get("/api/contacts/999/timeline").json() == {"detail": "This contact no longer exists."}
+
+
+def test_last_activity_for_one_contact_matches_the_full_list(conn):
+    """Loading one contact works out only their last activity, with the same answer as the list."""
+    from datetime import datetime
+
+    from conftest import add_activity, add_contact, add_deal, add_org, add_stage_change
+
+    from accountable import timeline
+
+    org = add_org(conn)
+    maria = add_contact(conn, "Maria Lopez", organization_id=org)
+    sam = add_contact(conn, "Sam Okafor", organization_id=org)
+    add_activity(conn, contact_id=maria, occurred_at=datetime(2026, 6, 1, 10))
+    deal = add_deal(conn, org, main_contact_id=maria)
+    add_stage_change(conn, deal, None, "new", datetime(2026, 6, 5, 9))
+    add_activity(conn, contact_id=sam, occurred_at=datetime(2026, 6, 9, 12))
+
+    everyone = timeline.last_activity_by_contact(conn)
+    assert everyone == {maria: datetime(2026, 6, 5, 9), sam: datetime(2026, 6, 9, 12)}
+    assert timeline.last_activity_by_contact(conn, maria) == {maria: everyone[maria]}
+    assert timeline.last_activity_by_contact(conn, sam) == {sam: everyone[sam]}

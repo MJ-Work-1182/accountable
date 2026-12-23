@@ -123,3 +123,79 @@ test("a failed move puts the card back and says so (P4)", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Qualified", exact: true })).not.toContainText(name);
   await expect(page.getByTestId("new-value")).toHaveText(newValue!);
 });
+
+test("a failed move puts back only its own card, not another move still being saved (P4)", async ({ page }) => {
+  await open(page, "/pipeline");
+  const column = (name: string) => page.getByRole("region", { name, exact: true });
+  const cardIn = (name: string, id: string) => column(name).locator(`li[data-deal-id="${id}"]`);
+  const moveRight = async (id: string) => {
+    await page.locator(`li[data-deal-id="${id}"]`).focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+  };
+
+  // The first move is held, then fails. Every other move goes through.
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let first = true;
+  await page.route("**/api/deals/*/move", async (route) => {
+    if (route.request().method() !== "POST" || !first) return route.fallback();
+    first = false;
+    await held;
+    await route.fulfill(serverError);
+  });
+
+  const a = (await column("New").locator("li[data-deal-id]").first().getAttribute("data-deal-id"))!;
+  const aName = (await column("New").locator("li[data-deal-id]").first().locator("div").first().locator("span").first().textContent())!;
+  await moveRight(a);
+  await expect(cardIn("Qualified", a)).toHaveCount(1);
+
+  const b = (await column("Proposal").locator("li[data-deal-id]").first().getAttribute("data-deal-id"))!;
+  const saved = page.waitForResponse((r) => r.url().endsWith(`/api/deals/${b}/move`) && r.status() === 200);
+  await moveRight(b);
+  await expect(cardIn("Negotiation", b)).toHaveCount(1);
+  await saved;
+
+  // Slow the board's refetch, so what shows next comes from the rollback alone.
+  await page.route("**/api/pipeline", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    await route.fallback();
+  });
+  release();
+
+  await expect(page.getByText(`Couldn't move ${aName}, so it's back where it was.`)).toBeVisible();
+  await expect(cardIn("New", a)).toHaveCount(1, { timeout: 1_000 });
+  await expect(cardIn("Qualified", a)).toHaveCount(0, { timeout: 1_000 });
+  await expect(cardIn("Negotiation", b)).toHaveCount(1, { timeout: 1_000 });
+  await expect(cardIn("Proposal", b)).toHaveCount(0, { timeout: 1_000 });
+
+  // And the second move was really saved.
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+  await page.reload();
+  await expect(cardIn("Negotiation", b)).toHaveCount(1);
+  await expect(cardIn("New", a)).toHaveCount(1);
+});
+
+test("losing the internet doesn't stop the app, because the backend is on this computer (C2)", async ({ page }) => {
+  await open(page, "/");
+  // What Chrome does when Wi-Fi drops. The app's own server is still there.
+  await page.evaluate(() => window.dispatchEvent(new Event("offline")));
+
+  // A page that hasn't loaded yet still loads.
+  await page.locator('nav a[href="/organizations"]').click();
+  await expect(page.getByRole("table")).toBeVisible();
+
+  // A move on the board is still saved.
+  await page.locator('nav a[href="/pipeline"]').click();
+  const column = (name: string) => page.getByRole("region", { name, exact: true });
+  const id = (await column("New").locator("li[data-deal-id]").first().getAttribute("data-deal-id"))!;
+  const saved = page.waitForResponse((r) => r.url().endsWith(`/api/deals/${id}/move`) && r.status() === 200);
+  await page.locator(`li[data-deal-id="${id}"]`).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await saved;
+  await page.reload();
+  await expect(column("Qualified").locator(`li[data-deal-id="${id}"]`)).toHaveCount(1);
+});

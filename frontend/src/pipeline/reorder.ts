@@ -60,6 +60,22 @@ export function carryDeal(board: Board, id: number, to: Place): Board {
   return next;
 }
 
+/**
+ * Puts one card back where it was before its move failed (P4), leaving every other card as
+ * it is now, so a move still being saved isn't undone with it.
+ */
+export function undoMove(board: Board, original: Place & { deal: DealRow }): Board {
+  const id = original.deal.id;
+  const now = findDeal(board, id);
+  const next: Board = { ...board };
+  if (now) next[now.stage] = board[now.stage].filter((d) => d.id !== id);
+  const column = next[original.stage].filter((d) => d.id !== id);
+  const index = Math.max(0, Math.min(original.index, column.length));
+  next[original.stage] = renumber([...column.slice(0, index), original.deal, ...column.slice(index)]);
+  if (now && now.stage !== original.stage) next[now.stage] = renumber(next[now.stage]);
+  return next;
+}
+
 function renumber(deals: DealRow[]): DealRow[] {
   return deals.map((d, position) => (d.position === position ? d : { ...d, position }));
 }

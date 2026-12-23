@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DealRow, MoveResult, Stage } from "../api/types";
-import { applyMoveResult, carryDeal, moveDeal } from "./reorder";
+import { applyMoveResult, carryDeal, moveDeal, undoMove } from "./reorder";
 import type { Board } from "./totals";
 
 const TODAY = "2026-06-17";
@@ -115,6 +115,45 @@ describe("rollback", () => {
     const carried = carryDeal(start, 2, { stage: "proposal", index: 0 });
     expect(carried.proposal[0]).toBe(start.new[1]);
     expect(ids(start.new)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("undoMove", () => {
+  const placeOf = (board: Board, id: number) => {
+    for (const stage of Object.keys(board) as Stage[]) {
+      const index = board[stage].findIndex((d) => d.id === id);
+      if (index !== -1) return { stage, index, deal: board[stage][index] };
+    }
+    throw new Error(`deal ${id} isn't on the board`);
+  };
+
+  it("puts a card moved to another column back exactly as it was", () => {
+    const start = makeBoard();
+    const moved = moveDeal(start, 2, { stage: "won", index: 0 }, TODAY, USUAL);
+    const undone = undoMove(moved, placeOf(start, 2));
+    expect(undone).toEqual(start);
+  });
+
+  it("puts a card moved within its column back in its old place", () => {
+    const start = makeBoard();
+    const moved = moveDeal(start, 1, { stage: "new", index: 2 }, TODAY, USUAL);
+    const undone = undoMove(moved, placeOf(start, 1));
+    expect(ids(undone.new)).toEqual([1, 2, 3]);
+    expect(positions(undone.new)).toEqual([0, 1, 2]);
+  });
+
+  it("leaves another move that's still being saved where it was dropped", () => {
+    const start = makeBoard();
+    const first = moveDeal(start, 2, { stage: "won", index: 0 }, TODAY, USUAL);
+    const second = moveDeal(first, 4, { stage: "proposal", index: 0 }, TODAY, USUAL);
+    // The first move fails while the second is still being saved.
+    const undone = undoMove(second, placeOf(start, 2));
+    expect(ids(undone.new)).toEqual([1, 2, 3]);
+    expect(undone.new[1]).toEqual(start.new[1]);
+    expect(ids(undone.won)).toEqual([6]);
+    expect(ids(undone.qualified)).toEqual([5]);
+    expect(ids(undone.proposal)).toEqual([4]);
+    expect(undone.proposal[0].probability).toBe(50);
   });
 });
 

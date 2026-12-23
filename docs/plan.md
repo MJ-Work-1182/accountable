@@ -15,14 +15,15 @@ Nothing in the repo is code yet, so almost every file is new. Requirement ids (C
 | `docs/STATUS.md` | Run instructions for someone non-technical (spec, "Commands and first run"), and a line per finished phase |
 | `.gitignore` | Nothing expected. `*.db`, `*.db-journal`, `node_modules/`, `.venv/` and the Playwright folders are already ignored. Check that the temporary first-start file is too (see Risks). |
 | `docs/spec.md` | Only if the build finds a gap or a mistake, and only after asking the owner |
-| `README.md`, `docs/intent.md`, `docs/TECH_STACK.md`, `docs/mockups/` | Not changed |
+| `docs/TECH_STACK.md` | Only to match choices the owner agreed during the build: the browser's own dropdown for stage and status, and `httpx2` for the backend tests |
+| `README.md`, `docs/intent.md`, `docs/mockups/` | Not changed |
 
 ### Root
 
 | File | What it holds |
 |---|---|
 | `package.json`, `package-lock.json` | Scripts `dev`, `test`, `seed`, plus `typecheck`, `test:unit`, `test:e2e` for running one suite. `frontend` as an npm workspace. Dev dependencies: `concurrently`, `@playwright/test`, `typescript`. |
-| `pyproject.toml`, `uv.lock` | The `accountable` backend package, Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2. Dev group: pytest, httpx. |
+| `pyproject.toml`, `uv.lock` | The `accountable` backend package, Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2, Pydantic 2. Dev group: pytest, httpx2 (Starlette 1.11's TestClient needs it in place of httpx). |
 | `playwright.config.ts` | Chrome channel, `127.0.0.1`, one set of servers per worker, `reuseExistingServer` off, stress project run last and alone |
 | `shared/expected-revenue-cases.json` | Value and probability pairs with the expected cents, including half-cent cases, 0%, 100% and $0 |
 
@@ -33,7 +34,7 @@ Nothing in the repo is code yet, so almost every file is new. Requirement ids (C
 | `scripts/setup.mjs` | Checks Node 24+ and uv, says what's missing and how to get it, runs `npm install` when `node_modules` is missing or older than `package-lock.json`, runs `uv sync --frozen` |
 | `scripts/dev.mjs` | Setup, port checks for 5173 and 8000, starts both servers with concurrently using `uv run --no-sync`, waits for both, prints the address and "Keep this window open while you use it.", stops both on Ctrl+C |
 | `scripts/seed.mjs` | Setup, shows the counts that will be lost, asks for `yes` (or takes `--yes`), stops without wiping if there's no one at the keyboard, then runs the backend's seed command |
-| `scripts/test.mjs` | Setup, then type check, pytest, Vitest and Playwright in that order, stopping at the first failure with a non-zero exit |
+| `scripts/test.mjs` | Setup, then type check, pytest, Vitest and Playwright in that order. Every step runs even if an earlier one fails, then it prints a pass/fail summary and exits non-zero if any failed |
 | `scripts/servers.mjs` | Shared by `dev.mjs` and the Playwright fixtures: start a backend and a Vite server on given ports and database, wait until they answer, stop the whole process tree on every platform |
 
 ### Backend, `backend/accountable/`
@@ -228,6 +229,7 @@ Decided against, so the build doesn't revisit them: migrations (the spec defers 
 | `lib/search.test.ts` | Matches ignoring case and accents, across text columns and linked names |
 | `lib/useToday.test.ts` | Rolls over at midnight and when the window is used again |
 | `lib/greeting.test.ts` | Morning, afternoon and evening, and the "Nothing overdue" summary |
+| `lib/api.test.ts` | An error from the backend reads as a failed request (N6); the dev server's plain-text error or a request that can't be sent reads as the backend being down (N5) |
 | `pipeline/totals.test.ts` | Board and column totals against `shared/expected-revenue-cases.json`; Won and Lost left out of open totals |
 | `pipeline/reorder.test.ts` | The optimistic move within and between columns, and the rollback restoring the exact order |
 | `components/DataTable.test.tsx` | Search, sort ascending then descending with blanks last, 50 a page with the right count text, empty and no-match states |

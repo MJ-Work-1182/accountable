@@ -13,16 +13,17 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { STAGE_LABELS, STAGES, type MoveResult, type Pipeline, type Stage } from "../api/types";
+import { MOVE_DEAL_KEY } from "../api/queries";
+import { STAGE_LABELS, STAGES, type DealRow, type MoveResult, type Pipeline, type Stage } from "../api/types";
 import { api } from "../lib/api";
 import { CardBody } from "./DealCard";
 import { Column } from "./Column";
 import { closedMessage } from "./messages";
 import styles from "./Pipeline.module.css";
-import { applyMoveResult, carryDeal, findDeal, moveDeal, type Place } from "./reorder";
+import { applyMoveResult, carryDeal, findDeal, moveDeal, undoMove, type Place } from "./reorder";
 import { columnTotals, type Board as BoardData } from "./totals";
 
 const COLUMN_PREFIX = "column-";
@@ -54,6 +55,13 @@ export function Board({ board, usual, today }: { board: BoardData; usual: Record
   // Refs as well as state: dnd-kit's announcements read them between renders.
   const dragRef = useRef<BoardData | null>(null);
   const startRef = useRef<BoardData | null>(null);
+  // Set when a move fails, until the board has been refetched.
+  const refetchBoard = useRef(false);
+  const move = useMutation({
+    mutationKey: MOVE_DEAL_KEY,
+    mutationFn: ({ id, to }: { id: number; to: Place }) =>
+      api<MoveResult>(`/deals/${id}/move`, { method: "POST", body: { stage: to.stage, index: to.index } }),
+  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -107,25 +115,31 @@ export function Board({ board, usual, today }: { board: BoardData; usual: Record
     const from = findDeal(start, id);
     const to = over ? dropPlace(current, id, over.id) : null;
     if (!from || !to || (to.stage === from.stage && to.index === from.index)) return;
+    // A board refetch already on its way would answer from before this move and undo it on screen.
+    void queryClient.cancelQueries({ queryKey: ["pipeline"] });
     const base = queryClient.getQueryData<Pipeline>(["pipeline"])?.columns ?? start;
+    const original = findDeal(base, id) ?? from;
     queryClient.setQueryData<Pipeline>(["pipeline"], { columns: moveDeal(base, id, to, today, usual) });
-    void save(id, from.deal.name, to, base);
+    void save(id, to, original);
   }
 
-  async function save(id: number, name: string, to: Place, before: BoardData) {
-    let failed = false;
+  async function save(id: number, to: Place, original: Place & { deal: DealRow }) {
     try {
-      const result = await api<MoveResult>(`/deals/${id}/move`, { method: "POST", body: { stage: to.stage, index: to.index } });
+      const result = await move.mutateAsync({ id, to });
       queryClient.setQueryData<Pipeline>(["pipeline"], (old) => (old ? { columns: applyMoveResult(old.columns, result) } : old));
       const message = closedMessage(result.changed, today);
       if (message) toast.success(message);
     } catch {
-      failed = true;
-      queryClient.setQueryData<Pipeline>(["pipeline"], { columns: before });
-      toast.error(`Couldn't move ${name}, so it's back where it was.`);
-    } finally {
-      await queryClient.invalidateQueries({ predicate: (q) => failed || q.queryKey[0] !== "pipeline" });
+      // Only this card goes back. Another move still being saved stays where it was dropped.
+      queryClient.setQueryData<Pipeline>(["pipeline"], (old) => (old ? { columns: undoMove(old.columns, original) } : old));
+      toast.error(`Couldn't move ${original.deal.name}, so it's back where it was.`);
+      refetchBoard.current = true;
     }
+    // Other screens refetch now. After a failure the board refetches too, but only once no
+    // other move is still being saved, so an answer from before that move can't undo it.
+    const reloadBoard = refetchBoard.current && queryClient.isMutating({ mutationKey: MOVE_DEAL_KEY }) === 0;
+    if (reloadBoard) refetchBoard.current = false;
+    await queryClient.invalidateQueries({ predicate: (q) => reloadBoard || q.queryKey[0] !== "pipeline" });
   }
 
   function onDragCancel() {

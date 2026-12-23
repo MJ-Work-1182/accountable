@@ -1,13 +1,14 @@
-"""Each test gets a fresh temporary database, and today is fixed."""
+"""Each test gets a fresh temporary database, and today and the time zone are fixed."""
 
-from datetime import date, datetime
+from contextlib import contextmanager
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from accountable import db
-from accountable.deps import get_now, get_today
+from accountable.deps import get_now, get_today, get_zone
 from accountable.tables import activities, contacts, deals, metadata, organizations, stage_changes
 
 # A Wednesday in the middle of a month, so "this month" and "the next 7 days" stay inside it.
@@ -40,9 +41,9 @@ def conn(engine):
         yield conn
 
 
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    """The app on an empty database (no sample data), with today fixed."""
+@contextmanager
+def _app_client(tmp_path, monkeypatch, **client_options):
+    """The app on an empty database (no sample data), with today, now and the time zone fixed."""
     from accountable.main import app
 
     path = tmp_path / "accountable.db"
@@ -53,9 +54,26 @@ def client(tmp_path, monkeypatch):
     engine.dispose()
     app.dependency_overrides[get_today] = lambda: TODAY
     app.dependency_overrides[get_now] = lambda: NOW
-    with TestClient(app, base_url="http://127.0.0.1") as client:
+    app.dependency_overrides[get_zone] = lambda: UTC
+    try:
+        with TestClient(app, base_url="http://127.0.0.1", **client_options) as client:
+            yield client
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    """The app on an empty database (no sample data), with today fixed."""
+    with _app_client(tmp_path, monkeypatch) as client:
         yield client
-    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def crashing_client(tmp_path, monkeypatch):
+    """Like `client`, but an unexpected error comes back as the browser would see it, not raised in the test."""
+    with _app_client(tmp_path, monkeypatch, raise_server_exceptions=False) as client:
+        yield client
 
 
 @pytest.fixture

@@ -32,7 +32,23 @@ export const useDeals = () => useQuery({ queryKey: ["deals"], queryFn: () => api
 export const useDeal = (id: number | undefined) =>
   useQuery({ queryKey: ["deal", id], queryFn: () => api<DealRow>(`/deals/${id}`), enabled: id !== undefined });
 
-export const usePipeline = () => useQuery({ queryKey: ["pipeline"], queryFn: () => api<Pipeline>("/pipeline") });
+/** Board moves share this key, so the board can tell when one is still being saved. */
+export const MOVE_DEAL_KEY = ["move-deal"];
+
+/**
+ * The board doesn't refetch on focus while a move is being saved: an answer from before the
+ * move would briefly put the card back where it came from (P4).
+ */
+export const usePipeline = () => {
+  const queryClient = useQueryClient();
+  const noMoveSaving = () => queryClient.isMutating({ mutationKey: MOVE_DEAL_KEY }) === 0;
+  return useQuery({
+    queryKey: ["pipeline"],
+    queryFn: () => api<Pipeline>("/pipeline"),
+    refetchOnWindowFocus: noMoveSaving,
+    refetchOnReconnect: noMoveSaving,
+  });
+};
 
 export const useTimeline = (kind: "contact" | "deal", id: number, limit: number) =>
   useQuery({

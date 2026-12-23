@@ -9,7 +9,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from accountable import db
 from accountable.cli import fill
 from accountable.routes import activities, contacts, dashboard, deals, meta, organizations, pipeline
-from accountable.schemas.common import http_error_handler, validation_error_handler
+from accountable.schemas.common import http_error_handler, unexpected_error_handler, validation_error_handler
 
 BODY_METHODS = {"POST", "PUT", "PATCH"}
 
@@ -44,6 +44,7 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1
 
 app.add_exception_handler(RequestValidationError, validation_error_handler)
 app.add_exception_handler(HTTPException, http_error_handler)
+app.add_exception_handler(Exception, unexpected_error_handler)
 
 # Every route sits under one router, so sign-in can later be one check in one place.
 api = APIRouter(prefix="/api")

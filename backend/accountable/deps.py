@@ -1,10 +1,11 @@
 """What every request needs, worked out once per request and passed down.
 
-Rules never read the clock themselves. Later, today can come from each user's time zone.
+Rules never read the clock or the time zone themselves. Later, today and the time zone can
+come from each user.
 """
 
 from collections.abc import Iterator
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, tzinfo
 
 from fastapi import Request
 from sqlalchemy import Connection, Engine
@@ -25,6 +26,28 @@ def get_today() -> date:
 def get_now() -> datetime:
     """Now, in UTC."""
     return utcnow()
+
+
+class ThisComputersZone(tzinfo):
+    """This computer's time zone, with its summer-time rules for whatever date it's asked about."""
+
+    @staticmethod
+    def _local(moment: datetime) -> datetime:
+        return moment.replace(tzinfo=None).astimezone()
+
+    def utcoffset(self, moment: datetime | None) -> timedelta | None:
+        return self._local(moment).utcoffset() if moment else None
+
+    def dst(self, moment: datetime | None) -> timedelta | None:
+        return self._local(moment).dst() if moment else None
+
+    def tzname(self, moment: datetime | None) -> str | None:
+        return self._local(moment).tzname() if moment else None
+
+
+def get_zone() -> tzinfo:
+    """The time zone that "today" and local midnight are in: this computer's, for now."""
+    return ThisComputersZone()
 
 
 def get_engine(request: Request) -> Engine:

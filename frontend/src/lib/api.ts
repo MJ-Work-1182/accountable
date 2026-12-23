@@ -62,7 +62,9 @@ export async function api<T>(path: string, options: { method?: Method; body?: un
   }
 
   const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
-  // The dev server answers for the backend when it's down, with a plain-text error.
+  // The dev server answers for the backend when it's down, with a plain-text error. The
+  // backend itself always answers in JSON, even on an unexpected error, so that reads as a
+  // failed request (N6), not a lost connection.
   if (!isJson && response.status >= 500) {
     setConnectionLost(true);
     throw new ConnectionLost();

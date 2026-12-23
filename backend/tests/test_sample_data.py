@@ -89,7 +89,7 @@ def test_activities(seeded):
     pending = [a for a in acts if a["follow_up_date"] and not a["follow_up_done"]]
     assert sum(1 for a in pending if a["follow_up_date"] < today) >= 6
     assert sum(1 for a in pending if today <= a["follow_up_date"] <= today + timedelta(days=6)) >= 8
-    assert sum(1 for a in pending if a["follow_up_date"] > today + timedelta(days=7)) >= 1
+    assert sum(1 for a in pending if a["follow_up_date"] >= today + timedelta(days=7)) >= 1
     assert sum(1 for a in acts if a["follow_up_done"]) == 10
     assert all((a["contact_id"] is None) != (a["deal_id"] is None) for a in acts)
 

@@ -1,6 +1,6 @@
 """The dashboard's figures, series, band, follow-ups and recent activity, with known answers."""
 
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from conftest import NOW, TODAY, add_activity, add_contact, add_deal, add_org, add_stage_change
 
@@ -112,6 +112,7 @@ def test_follow_ups_grouped_and_ordered(conn):
     add_activity(conn, contact_id=contact, description="Overdue newer", follow_up_date=day(-1))
     add_activity(conn, deal_id=deal, description="Overdue oldest", follow_up_date=day(-9))
     add_activity(conn, contact_id=contact, description="Today", follow_up_date=day(0))
+    add_activity(conn, contact_id=contact, description="Sixth day", follow_up_date=day(6))
     add_activity(conn, contact_id=contact, description="In a week", follow_up_date=day(7))
     add_activity(conn, deal_id=deal, description="Tomorrow", follow_up_date=day(1))
     add_activity(conn, contact_id=contact, description="Later on", follow_up_date=day(20))
@@ -120,8 +121,9 @@ def test_follow_ups_grouped_and_ordered(conn):
     add_activity(conn, contact_id=contact, description="No follow-up")
     groups = dashboard.follow_ups(conn, TODAY)
     assert [f["description"] for f in groups["overdue"]] == ["Overdue oldest", "Overdue newer"]
-    assert [f["description"] for f in groups["upcoming"]] == ["Today", "Tomorrow", "In a week"]
-    assert [f["description"] for f in groups["later"]] == ["Soonest later", "Later on"]
+    # The next 7 days are today and the 6 after it, so a week from today is later.
+    assert [f["description"] for f in groups["upcoming"]] == ["Today", "Tomorrow", "Sixth day"]
+    assert [f["description"] for f in groups["later"]] == ["In a week", "Soonest later", "Later on"]
     assert groups["overdue"][0]["deal"] == {"id": deal, "name": "Website redesign"}
     assert groups["overdue"][1]["contact"] == {"id": contact, "name": "Maria Lopez"}
 
@@ -146,7 +148,7 @@ def test_recent_activity_is_the_newest_10_without_future_entries(conn):
         add_activity(conn, contact_id=contact, description=f"Past {i}", occurred_at=NOW - timedelta(hours=12 - i))
     add_activity(conn, contact_id=contact, description="Planned call", occurred_at=NOW + timedelta(days=2))
     add_stage_change(conn, deal, "new", "qualified", NOW - timedelta(minutes=30))
-    recent = dashboard.dashboard(conn, TODAY, NOW)["recent"]
+    recent = dashboard.dashboard(conn, TODAY, NOW, UTC)["recent"]
     assert len(recent) == 10
     assert recent[0]["description"] == "Moved from New to Qualified"
     assert recent[0]["deal"] == {"id": deal, "name": "Website redesign"}

@@ -17,10 +17,14 @@ export function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
+        // The backend is on this computer, so losing the internet mustn't pause anything (C2).
+        // A backend that really can't be reached shows the banner instead (N5).
+        networkMode: "always",
         // Refetch when the window is used again. Don't keep retrying answers that won't change.
         refetchOnWindowFocus: true,
         retry: (failures, error) => !(error instanceof ApiError) && !(error instanceof ConnectionLost) && failures < 1,
       },
+      mutations: { networkMode: "always" },
     },
   });
 }

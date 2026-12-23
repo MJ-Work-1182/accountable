@@ -176,3 +176,18 @@ def test_a_body_that_isnt_an_object(client):
     response = client.post("/api/organizations", json=["a"])
     assert response.status_code == 422
     assert response.json()["detail"] == "Send the details as a JSON object."
+
+
+def test_an_unexpected_error_still_answers_in_json(crashing_client):
+    """The frontend reads a plain-text 500 as "can't reach the backend", so a crash must answer in JSON (N5, N6)."""
+    from accountable.deps import get_today
+    from accountable.main import app
+
+    def broken():
+        raise RuntimeError("something unexpected")
+
+    app.dependency_overrides[get_today] = broken
+    response = crashing_client.get("/api/meta")
+    assert response.status_code == 500
+    assert response.headers["content-type"].startswith("application/json")
+    assert response.json() == {"detail": "Something went wrong. Try again."}

@@ -74,8 +74,11 @@ def page(entries: list[dict], limit: int, offset: int) -> dict:
     }
 
 
-def last_activity_by_contact(conn: Connection) -> dict[int, datetime]:
-    """The time of the newest entry on each contact's timeline, in three grouped queries."""
+def last_activity_by_contact(conn: Connection, contact_id: int | None = None) -> dict[int, datetime]:
+    """The time of the newest entry on each contact's timeline, in three grouped queries.
+
+    Given a `contact_id`, only that contact's is worked out.
+    """
     own = select(activities.c.contact_id.label("contact_id"), func.max(activities.c.occurred_at).label("at")).where(
         activities.c.contact_id.is_not(None)
     ).group_by(activities.c.contact_id)
@@ -91,6 +94,10 @@ def last_activity_by_contact(conn: Connection) -> dict[int, datetime]:
         .where(deals.c.main_contact_id.is_not(None))
         .group_by(deals.c.main_contact_id)
     )
+    if contact_id is not None:
+        own = own.where(activities.c.contact_id == contact_id)
+        deal_acts = deal_acts.where(deals.c.main_contact_id == contact_id)
+        deal_changes = deal_changes.where(deals.c.main_contact_id == contact_id)
     latest: dict[int, datetime] = {}
     for row in conn.execute(union_all(own, deal_acts, deal_changes)):
         at = row.at

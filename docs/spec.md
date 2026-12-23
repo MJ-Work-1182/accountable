@@ -69,6 +69,7 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 | Last 12 months | The current calendar month and the 11 before it |
 | Overdue follow-up | Not done, with a follow-up date before today |
 | Upcoming follow-up | Not done, with a follow-up date of today or later |
+| Next 7 days | Today and the 6 days after it |
 | Timeline entry | An activity or a stage change |
 
 ## App shell
@@ -327,7 +328,7 @@ Versions were checked on npm on 22 Dec 2026. Several are recent major versions, 
 | Tables | TanStack Table | 9.3 |
 | Charts | Recharts | 3.11 |
 | Drag and drop | `@dnd-kit/core`, `@dnd-kit/sortable` | 6.3, 10.0 |
-| Dialogs, menus, popovers, selects | `radix-ui` | 1.9 |
+| Dialogs, menus, popovers | `radix-ui`. Stage and status use the browser's own dropdown, which is keyboard and screen-reader friendly with no extra code | 1.9 |
 | Searchable pickers | `cmdk` inside a Radix Popover, because Radix has no combobox | 1.1 |
 | Forms | React Hook Form, Zod, `@hookform/resolvers` | 7.94, 4.6, 7.0 |
 | Dates | date-fns | 4.4 |
@@ -337,7 +338,7 @@ Versions were checked on npm on 22 Dec 2026. Several are recent major versions, 
 | Styling | CSS Modules, with the brand as CSS custom properties in `tokens.css` | built into Vite |
 | Running both servers | concurrently | 10.1 |
 | Backend | FastAPI, Uvicorn, SQLAlchemy 2 (Core), Pydantic 2 | |
-| Tests | Vitest, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, pytest, httpx, `@playwright/test` | 5.1, 1.66 |
+| Tests | Vitest, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, pytest, httpx2 (Starlette 1.11's TestClient needs it in place of httpx), `@playwright/test` | 5.1, 1.66 |
 
 ## Data model
 

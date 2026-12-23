@@ -23,7 +23,7 @@ def _rows(conn: Connection, contact_id: int | None = None) -> list[dict]:
     )
     if contact_id is not None:
         query = query.where(contacts.c.id == contact_id)
-    latest = timeline.last_activity_by_contact(conn)
+    latest = timeline.last_activity_by_contact(conn, contact_id)
     return [
         {**row._asdict(), "last_activity": latest.get(row.id)}
         for row in conn.execute(query.order_by(contacts.c.name, contacts.c.id))

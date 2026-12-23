@@ -14,7 +14,7 @@ Prefer popular, well-supported libraries to custom code, such as for the data ta
 | Data tables | TanStack Table |
 | Charts | Recharts |
 | Drag and drop | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`) |
-| Dialogs, menus, popovers, selects | Radix UI primitives (`radix-ui`) |
+| Dialogs, menus, popovers | Radix UI primitives (`radix-ui`). Stage and status use the browser's own dropdown |
 | Searchable pickers | `cmdk` inside a Radix Popover |
 | Forms and validation | React Hook Form with Zod and `@hookform/resolvers` |
 | Dates | date-fns |

@@ -1,10 +1,10 @@
 """Everything on the dashboard, worked out from the rows in Python so the queries stay plain.
 
-Every function takes today (and now where it matters) as an argument.
+Every function takes today (and now and the time zone where they matter) as arguments.
 """
 
 from collections import defaultdict
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta, tzinfo
 
 from sqlalchemy import Connection, select
 
@@ -31,6 +31,12 @@ def window_start(today: date) -> date:
     """The first day of the 12-month window: the current month and the 11 before it."""
     index = month_key(today) - 11
     return date(index // 12, index % 12 + 1, 1)
+
+
+def utc_start_of(day: date, zone: tzinfo) -> datetime:
+    """Midnight at the start of `day` in `zone`, as a UTC time without a zone, to compare with
+    stored times."""
+    return datetime.combine(day, time.min, tzinfo=zone).astimezone(UTC).replace(tzinfo=None)
 
 
 def months(conn: Connection, today: date) -> list[dict]:
@@ -104,9 +110,13 @@ def furthest_stage(history: list[str]) -> int | None:
     return max(reached) if reached else None
 
 
-def funnel(conn: Connection, today: date) -> dict:
-    """How much value reached each stage, for deals created in the last 12 months (H6)."""
-    start = datetime.combine(window_start(today), datetime.min.time())
+def funnel(conn: Connection, today: date, zone: tzinfo) -> dict:
+    """How much value reached each stage, for deals created in the last 12 months (H6).
+
+    The window starts at midnight in `zone` on its first day. Creation times are stored in
+    UTC, so that midnight is turned into UTC before comparing.
+    """
+    start = utc_start_of(window_start(today), zone)
     created = {
         row.id: row.value_cents
         for row in conn.execute(select(deals.c.id, deals.c.value_cents, deals.c.created_at).where(deals.c.created_at >= start))
@@ -156,7 +166,8 @@ def follow_ups(conn: Connection, today: date) -> dict:
         .order_by(activities.c.follow_up_date, activities.c.occurred_at, activities.c.id)
     )
     groups: dict[str, list[dict]] = {"overdue": [], "upcoming": [], "later": []}
-    last_upcoming = today + timedelta(days=UPCOMING_DAYS)
+    # The next 7 days are today and the 6 after it.
+    after_upcoming = today + timedelta(days=UPCOMING_DAYS)
     for row in rows:
         item = {
             "id": row.id,
@@ -168,7 +179,7 @@ def follow_ups(conn: Connection, today: date) -> dict:
         }
         if row.follow_up_date < today:
             groups["overdue"].append(item)
-        elif row.follow_up_date <= last_upcoming:
+        elif row.follow_up_date < after_upcoming:
             groups["upcoming"].append(item)
         else:
             groups["later"].append(item)
@@ -180,7 +191,7 @@ def late_deal_count(conn: Connection, today: date) -> int:
     return len(rows.all())
 
 
-def dashboard(conn: Connection, today: date, now: datetime) -> dict:
+def dashboard(conn: Connection, today: date, now: datetime, zone: tzinfo) -> dict:
     series = months(conn, today)
     groups = follow_ups(conn, today)
     return {
@@ -190,7 +201,7 @@ def dashboard(conn: Connection, today: date, now: datetime) -> dict:
         "months": series,
         "best_month": best_month(series),
         "band": band(conn),
-        "funnel": funnel(conn, today),
+        "funnel": funnel(conn, today, zone),
         "follow_ups": groups,
         "recent": timeline.recent_entries(conn, now, 10),
     }

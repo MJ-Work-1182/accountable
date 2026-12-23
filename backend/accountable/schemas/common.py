@@ -213,6 +213,12 @@ async def http_error_handler(_request, exc: HTTPException) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content=content, headers=getattr(exc, "headers", None))
 
 
+async def unexpected_error_handler(_request, _exc: Exception) -> JSONResponse:
+    """An unexpected error still answers in JSON, so the frontend can tell it apart from the
+    backend being unreachable: it shows "Try again" (N6), not the connection-lost banner (N5)."""
+    return JSONResponse(status_code=500, content={"detail": "Something went wrong. Try again."})
+
+
 def not_found(kind: str) -> HTTPException:
     return HTTPException(status_code=404, detail=f"This {kind} no longer exists.")
 
