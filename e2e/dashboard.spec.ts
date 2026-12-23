@@ -127,6 +127,8 @@ test("a new follow-up appears in the pane, and ticking it done there removes it 
 
   await page.getByRole("navigation", { name: "Sections" }).getByRole("link", { name: "Dashboard" }).click();
   const overdue = pane(page).getByRole("list", { name: "Overdue" });
+  // The group shows its first 4; the new one is the latest overdue, so open the rest.
+  await pane(page).getByRole("button", { name: /^Show \d+ more overdue$/ }).click();
   const item = overdue.getByRole("listitem").filter({ hasText: "Send Alex the case study." });
   await expect(item).toBeVisible();
   await expect(item.getByRole("link", { name: "Alex Rivera" })).toBeVisible();
@@ -150,6 +152,10 @@ test("a new follow-up appears in the pane, and ticking it done there removes it 
 
   await page.reload();
   await expect(pane(page).getByRole("list", { name: "Overdue" })).toBeVisible();
+  for (const name of [/^Show \d+ more overdue$/, /^Show \d+ more next 7 days$/]) {
+    const more = pane(page).getByRole("button", { name });
+    if (await more.count()) await more.click();
+  }
   // Gone from the follow-ups; it can still show under Recent activity, because it was just logged.
   for (const list of ["Overdue", "Next 7 days"]) {
     await expect(pane(page).getByRole("list", { name: list }).getByText("Send Alex the case study.")).toHaveCount(0);
@@ -164,8 +170,21 @@ test("a new follow-up appears in the pane, and ticking it done there removes it 
 test("follow-ups are grouped, with Later folded", async ({ page }) => {
   await open(page, "/");
   const d = await data(page);
-  await expect(pane(page).getByRole("list", { name: "Overdue" }).getByRole("listitem")).toHaveCount(d.follow_ups.overdue.length);
-  await expect(pane(page).getByRole("list", { name: "Next 7 days" }).getByRole("listitem")).toHaveCount(d.follow_ups.upcoming.length);
+  // Mockup 4: the first 4 overdue and the first 3 for the next 7 days, then "Show N more" for the rest.
+  // The sample data has more than that in both groups.
+  for (const [title, all, shown] of [["Overdue", d.follow_ups.overdue.length, 4], ["Next 7 days", d.follow_ups.upcoming.length, 3]] as const) {
+    expect(all).toBeGreaterThan(shown);
+    const items = pane(page).getByRole("list", { name: title }).getByRole("listitem");
+    await expect(items).toHaveCount(shown);
+    const more = pane(page).getByRole("button", { name: `Show ${all - shown} more ${title.toLowerCase()}` });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    await expect(items).toHaveCount(all);
+    const fewer = pane(page).getByRole("button", { name: `Show fewer ${title.toLowerCase()}` });
+    await expect(fewer).toHaveAttribute("aria-expanded", "true");
+    await fewer.click();
+    await expect(items).toHaveCount(shown);
+  }
   const later = pane(page).getByRole("button", { name: `Later (${d.follow_ups.later.length})` });
   await expect(later).toHaveAttribute("aria-expanded", "false");
   await later.click();

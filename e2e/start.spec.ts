@@ -15,7 +15,9 @@ test("the app opens on the dashboard", async ({ page }) => {
   // Sample data from the first start.
   await expect(page.getByRole("region", { name: "Headline figures" })).toContainText(/Revenue won, last 12 months\$[\d,]{7,}/);
   await expect(page.getByTestId("summary")).toContainText("7 follow-ups overdue");
-  await expect(page.getByRole("list", { name: "Overdue" }).getByRole("listitem")).toHaveCount(7);
+  // The pane shows the first 4 overdue, and the other 3 behind "Show 3 more".
+  await expect(page.getByRole("list", { name: "Overdue" }).getByRole("listitem")).toHaveCount(4);
+  await expect(page.getByRole("button", { name: "Show 3 more overdue" })).toBeVisible();
 });
 
 test("the rail reaches all five sections, each with sample data", async ({ page }) => {

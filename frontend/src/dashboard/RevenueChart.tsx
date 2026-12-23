@@ -12,12 +12,19 @@ const MIDNIGHT = "#073B4C";
 const MIST = "#CDD8DB";
 const HEIGHT = 250;
 
-/** The smallest round number at or above `max`: 1, 2, 2.5 or 5 times a power of ten. */
-export function niceMax(max: number): number {
-  if (max <= 0) return 1;
+/**
+ * Round Y ticks with headroom above the highest month, as in mockup 4 ($0, $100k, $200k):
+ * the step is 1, 2 or 5 times a power of ten, giving at most three steps, and the top
+ * sits a little above the data so the line and its best-month pill aren't cut off.
+ */
+export function revenueAxis(max: number): { top: number; ticks: number[] } {
+  if (max <= 0) return { top: 1, ticks: [0, 1] };
   const power = 10 ** Math.floor(Math.log10(max));
-  for (const step of [1, 2, 2.5, 5, 10]) if (step * power >= max) return step * power;
-  return 10 * power;
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10].map((s) => s * power).find((s) => max / s <= 3) ?? 10 * power;
+  const top = Math.max(max * 1.12, Math.floor(max / step) * step);
+  const ticks: number[] = [];
+  for (let t = 0; t <= top + 1e-9; t += step) ticks.push(t);
+  return { top, ticks };
 }
 
 export function monthSpan(months: Month[]): string {
@@ -50,7 +57,7 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
     solid: hasCurrent && i === last ? null : m.revenue,
     dashed: hasCurrent && i >= last - 1 ? m.revenue : null,
   }));
-  const top = niceMax(Math.max(...months.map((m) => m.revenue), 0));
+  const axis = revenueAxis(Math.max(...months.map((m) => m.revenue), 0));
   const empty = months.every((m) => m.revenue === 0);
   const current = hasCurrent ? months[last] : null;
   const bestRow = best ? rows.find((r) => r.month === best.month) : undefined;
@@ -81,7 +88,7 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
         ) : (
           width > 0 && (
             <ComposedChart width={width} height={HEIGHT} data={rows} margin={{ top: 34, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
-              <CartesianGrid vertical={false} stroke="rgba(205,216,219,.14)" />
+              <CartesianGrid vertical={false} horizontalValues={axis.ticks} stroke="rgba(205,216,219,.14)" />
               <XAxis
                 dataKey="month"
                 tickFormatter={(month: string) => rows.find((r) => r.month === month)?.label ?? ""}
@@ -93,8 +100,8 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
               />
               <YAxis
                 orientation="right"
-                domain={[0, top]}
-                ticks={[0, top / 2, top]}
+                domain={[0, axis.top]}
+                ticks={axis.ticks}
                 tickFormatter={(v: number) => formatMoneyShort(cents(v))}
                 axisLine={false}
                 tickLine={false}
