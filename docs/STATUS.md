@@ -70,3 +70,10 @@ A second review, of the branch with the fixes above, found one Important issue a
 4. **Fixed. Nit: the unexpected-error test started a second copy of the app.** It now uses a `crashing_client` fixture that shares the `client` fixture's setup.
 
 `npm test` passes after the fixes: pytest 191, Vitest 117, Playwright 68.
+
+## Ideas for later
+
+- Dashboard right pane: make Follow-ups and Recent activity two separate cards that each scroll on their own, so Recent activity is in view without scrolling past every follow-up.
+- Deal and contact pages: show the timeline first, with the Log activity form after it, not above it.
+- Log activity: keep it folded behind a **Log activity** button, so What happened, When and Follow up only appear when someone wants to log something.
+- Log activity: make choosing Note, Call or Email clearer, so it's obvious a type needs picking.
