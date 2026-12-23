@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-`docs/intent.md` says what we're building and why. This spec turns it into requirements (Part 1) and a design (Part 2). If the two disagree, the intent wins and this file gets corrected. The stack is in `docs/TECH_STACK.md`, and the look follows the `brand` skill. The chosen mockup will be recorded under [Chosen design](#chosen-design) once the mockups are made.
+`docs/intent.md` says what we're building and why. This spec turns it into requirements (Part 1) and a design (Part 2). If the two disagree, the intent wins and this file gets corrected. The stack is in `docs/TECH_STACK.md`, and the look follows the `brand` skill. The build follows mockup 4, `docs/mockups/4-workbench-plus.html`. See [Chosen design](#chosen-design).
 
 ## Concerns
 
@@ -200,7 +200,7 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 
 ## Dashboard
 
-- **H1.** A one-line summary says what needs attention, such as "6 follow-ups overdue and 4 deals running late." When nothing does, it says "Nothing overdue. Here's where sales stand."
+- **H1.** A one-line summary opens with a greeting for the time of day ("Good morning.", "Good afternoon." or "Good evening.") and says what needs attention, such as "6 follow-ups overdue and 4 deals running late." When nothing does, it says "Nothing overdue. Here's where sales stand."
 - **H2.** Four headline figures, each linking to where the detail lives:
 
 | Figure | Note beside it | Links to |
@@ -213,8 +213,9 @@ The "Not in the MVP" list in `docs/intent.md` applies throughout.
 - **H3.** A **line chart** shows revenue won per month over the last 12 months, months with no wins shown as zero. The current month is marked "so far".
 - **H4.** A **bar chart** shows deals won and deals lost per month over the same months, side by side.
 - **H5.** A **pipeline band** shows the four open stages as blocks sized by their value, each with its name, value and deal count. It links to the Pipeline.
-- **H6.** A top-down **sales funnel** shows how much value reached each stage, from New down to Won, for deals created in the last 12 months. A deal counts at every stage up to the furthest one it has been in, even if it skipped some, and moving back doesn't remove it. A won deal counts at every stage. A lost deal counts up to the furthest open stage it reached. Lost isn't on the funnel. Between stages, the share carried forward is shown, such as "62% reach Proposal".
-- **H7.** **Follow-ups** lists overdue follow-ups first, then those due in the next 7 days, then a folded "Later (5)" group. Each shows its description, date, a link to its contact or deal, and a tick box to mark it done. The heading shows how many are overdue.
+- **H6.** A top-down **sales funnel** shows how much value reached each stage, from New down to Won, for deals created in the last 12 months. A deal counts at every stage up to the furthest one it has been in, even if it skipped some, and moving back doesn't remove it. A won deal counts at every stage. A lost deal counts up to the furthest open stage it reached. Lost isn't on the funnel. Between stages, the share carried forward is shown, such as "62% reach Proposal", along with the value that dropped out at that step. The step with the lowest share is marked "weakest step". Above the funnel, the share of the New value that was won is shown, such as "35% of the value that entered New was won".
+- **H7.** **Follow-ups** lists overdue follow-ups first, then those due in the next 7 days, then a folded "Later (5)" group. Each shows its description, date, a link to its contact or deal, and a tick box to mark it done. The heading shows how many are overdue. Follow-ups and Recent activity sit together in a pane on the right of the dashboard (see [Dashboard](#dashboard-1) under Screens).
+- **H7a.** The right pane can be folded to a thin strip and opened again with one button. Folded, it still shows the number overdue (Raspberry) and the number due in the next 7 days, and the charts widen to fill the space. The app remembers the choice in `localStorage`, so the pane stays the way it was left after a refresh or a restart. The button has an accessible name ("Hide follow-ups" or "Show follow-ups") and `aria-expanded`, and focus moves to the other button when it's pressed.
 - **H8.** **Recent activity** lists the 10 newest timeline entries, leaving out anything dated in the future. Each links to its contact or deal.
 - **H9.** Every chart and list has a designed empty state, and nothing divides by zero.
 - **H10.** Each question from the intent's Problem section can be answered within two clicks of the dashboard: which companies we deal with, who our contacts are, what's in the pipeline, what happened last with a customer, and what needs doing next.
@@ -306,7 +307,7 @@ frontend/
     forms/                        organization, contact, deal and activity forms
     timeline/                     Timeline, LogActivity
     pipeline/                     Board, Column, DealCard, totals.ts
-    dashboard/                    Figures, RevenueChart, WonLostChart, PipelineBand, SalesFunnel, FollowUps, RecentActivity
+    dashboard/                    Figures, RevenueChart, WonLostChart, PipelineBand, SalesFunnel, SidePane, FollowUps, RecentActivity
     pages/                        one file per screen
 e2e/                              Playwright tests
 data/                             created on first run; *.db is git-ignored
@@ -466,46 +467,49 @@ The list routes return every row, and the tables search, sort and page in the br
 
 ### Shell
 
-A Midnight sidebar, 232px wide, floats on the page with 12px of space around it and a 16px radius, so there's no line down the edge of the page. At the top is the Accountable wordmark in Instrument Sans 20/600, Sea Mist. Below it are the five sections with lucide icons and labels: Dashboard (`layout-dashboard`), Pipeline (`columns-3`), Deals (`handshake`), Contacts (`users`), Organizations (`building-2`). The current section is a Sea Green pill with Midnight text. Today's date sits at the foot of the sidebar in JetBrains Mono, Sea Mist.
+A narrow Midnight rail, 76px wide, floats on the page with 12px of space around it and a 16px radius, so there's no line down the edge of the page. At the top is the Accountable mark: a 40px Sea Green rounded square with a Midnight "A", with the full name as its accessible label. Below it are the five sections, each a lucide icon (20px) above a label in Instrument Sans 11/500, Sea Mist: Dashboard (`layout-dashboard`), Pipeline (`columns-3`), Deals (`handshake`), Contacts (`users`), Organizations (`building-2`, with the label split as "Organi-zations"). The current section has a Sea Green tint behind it (16%), a Sea Green icon and a white label. Today's date sits at the foot of the rail in JetBrains Mono 11px, Sea Mist, on two lines.
 
-The content area has 32px padding. Each page starts with its title and its main action on one line.
+The content area has 28px padding. Each page starts with its title and its main action on one line.
 
 ### Dashboard
 
-At 1440×900, the figures, both charts and the first follow-ups are visible without scrolling. The page scrolls below that.
+This follows mockup 4. At 1440×900 with the pane open, the figures, the revenue chart and the overdue follow-ups are visible without scrolling. The main column scrolls, and the pane scrolls by itself.
 
 ```
-+--------+  Dashboard                                                      
-|Account-|  6 follow-ups overdue and 4 deals running late.      (Instrument Serif)
-|  able  |                                                                  
-|        |  +-------------+ +-------------+ +-------------+ +-------------+ 
-|[Dash-  |  | Revenue won | | Deals won   | | Open        | | Expected    | 
-| board] |  | $1,284,500  | | 24          | | pipeline    | | revenue     | 
-| Pipe-  |  | 12 months   | | 12 months   | | $1,040,000  | | $321,000    | 
-|  line  |  | This month  | | This month 3| | 26 deals    | | 31% of open | 
-| Deals  |  |  $96,000    | |             | |             | |             | 
-| Cont-  |  +-------------+ +-------------+ +-------------+ +-------------+ 
-|  acts  |  +--------------------------------------+ +---------------------+
-| Orgs   |  | Revenue won by month                 | | Sales funnel        |
-|        |  |        Sea Green line, light fill    | |  New        $2.1M   |
-|        |  |   ____/\___/\____/----.. so far      | |   Qualified $1.6M   |
-|        |  | Jan  Feb ...                    Dec  | |    62% reach ...    |
-|        |  +--------------------------------------+ |    Won      $0.6M   |
-|        |  +--------------------------------------+ +---------------------+
-|        |  | Open pipeline band                   | | Follow-ups  6 overdue
-|        |  | [New $310k|Qualified $420k|Prop|Neg] | | [ ] Send quote      |
-|        |  +--------------------------------------+ |     Overdue  14 Dec |
-|        |  +--------------------------------------+ | [ ] Call back       |
-|        |  | Deals won and lost by month          | |     23 Dec          |
-|        |  |  bars: won Sea Green, lost grey      | | Later (5)           |
-|        |  +--------------------------------------+ +---------------------+
-|        |  +-----------------------------------------------------------+  
-|22 Dec  |  | Recent activity                                            |  
-| 2026   |  | (o) Moved from Proposal to Negotiation  Website redesign  |  
-+--------+  +-----------------------------------------------------------+  
++----+  Dashboard                                           +-----------------------+
+| A  |  Good morning. 6 follow-ups overdue and 4 deals      | Follow-ups (6 overdue)[>|
+|    |  running late.                  (Instrument Serif)   |                       |
+|Dash|  +-------------------------------------------------+ | Overdue             6 |
+|Pipe|  | Revenue won   Deals won   Open pipeline Expected| | [ ] Chase order  8 Dec|  pink tint
+|Deal|  | $1,284,500    24          $1,040,000   $321,000 | | [ ] Send quote  12 Dec|
+|Cont|  | This month..  This month  26 open deals 31% of..| | Next 7 days         5 |
+|Orgs|  +-------------------------------------------------+ | [ ] Contract    22 Dec|
+|    |  +=================================================+ | Later (5)             |
+|    |  || Revenue won by month           Jan to Dec 2026|| |                       |
+|    |  || This month so far $96,000 · Best month $183,000|| | Recent activity       |
+|    |  ||        Midnight panel, Sea Green line and fill || | (>) Moved from ...    |
+|    |  ||   ___/~~\__/~~~~\___/~~~~~~( $183,000 ). so far|| | (c) Walked through ...|
+|    |  +=================================================+ | (e) Sent onboarding   |
+|    |  +------------------------+ +----------------------+ |                       |
+|    |  | Sales funnel           | | Deals won and lost   | |                       |
+|    |  | 35% of New value won   | |          Won  Lost   | |                       |
+|    |  |  [####  New  ####]  $2.96M | ||  || ||  || ||   | |                       |
+|    |  |   (78% reach Qual) -$650k  | won and lost side | |                       |
+|    |  |   [## Qualified ##] $2.31M | by side per month | |                       |
+|    |  |      ...   [Won]   $1.04M  | J F M ... N D     | |                       |
+|22  |  +------------------------+ +----------------------+ |                       |
+|Dec |  +-------------------------------------------------+ |                       |
+|2026|  | Open pipeline [New|Qualified    |Prop|Neg]       | |                       |
++----+  +-------------------------------------------------+ +-----------------------+
 ```
 
-The left column takes two thirds of the width and the right column one third, with 16px gaps. Each figure tile is a white panel: label in 13/600 muted ink, figure in JetBrains Mono 30/500, note in 13/400 muted ink.
+The main column holds, top to bottom: the summary line, the four figures on one white panel, the revenue chart on a Midnight panel at full width, the sales funnel and the won and lost chart side by side, and the open pipeline band. Panels have 14px gaps. The figures panel has four columns: label in 13/600 muted ink, figure in JetBrains Mono 28/500, note in 13/400 muted ink with its number in JetBrains Mono.
+
+The **revenue panel** is Midnight with a white heading, and a note under it in Sea Mist: "This month so far $96,000 · Best month November $183,000". The best month is marked on the line with a Sea Green pill holding its value.
+
+The **right pane** is a white panel 360px wide, floating with 12px of space like the rail, and as tall as the window. It holds Follow-ups (heading 18/600, a Raspberry tint chip with the overdue count, and the fold button on the right), then Recent activity with its 6 newest entries and a link to the rest. Overdue follow-ups sit on a `--late-tint` block each, with the date in `--alert-text`. Folded, the pane becomes an 84px strip holding the open button, a Raspberry circle with the overdue count over the word "overdue", a pale circle with the count for the next 7 days, and "Follow-ups" written upwards. The fold slides over 200ms.
+
+The pane appears on the dashboard only. Other pages use the full width.
 
 ### Tables
 
@@ -546,24 +550,33 @@ There are two columns of white panels. The left one is 360px wide and holds the 
 
 ### Pipeline
 
-```
-Pipeline                Open pipeline $1,040,000    Expected revenue $321,000
+This follows mockup 4, which keeps mockup 3's board.
 
- New          Qualified     Proposal      Negotiation   Won           Lost
- (New) 8      (Qual) 7      (Prop) 6      (Neg) 5       (Won) 24      (Lost) 10
- $310,000     $420,000      $190,000      $120,000      $1,284,500    $386,000
- Exp $31,000  Exp $105,000  Exp $95,000   Exp $90,000
-+-----------+ +-----------+ +-----------+ +-----------+ +-----------+ +-----------+
-| $36,000   | | $48,000   | | $36,000   | |           | |           | |           |
-| Deal name | | Deal name | | Deal  Late| |   cards   | |   cards   | |   cards   |
-| Org       | | Org       | | (pink tint)|             | |           | |           |
-| Contact   | | Contact   | | Contact   | |           | |           | |           |
-| 25% 3 Jan | | 25% 9 Feb | | 50% 18 Dec| |           | |           | |           |
-| + Add deal| | + Add deal| | + Add deal| | + Add deal| | + Add deal| | + Add deal|
-+-----------+ +-----------+ +-----------+ +-----------+ +-----------+ +-----------+
+```
+Pipeline   Open pipeline $1,040,000   Expected revenue $321,000      [+ Add deal]
+
++-------------+ +-------------+ +-------------+ +-------------+ +-------------+ +-------------+
+| New       8 | | Qualified 7 | | Proposal  6 | | Negotiat. 5 | | Won      24 | | Lost     10 |
+| $310,000    | | $420,000    | | $190,000    | | $120,000    | | $1,284,500  | | $386,000    |
+| Exp $31,000 | | Exp $105,000| | Exp $95,000 | | Exp $90,000 | |             | |             |
+| [+ Add deal]| | [+ Add deal]| | [+ Add deal]| | [+ Add deal]| | [+ Add deal]| | [+ Add deal]|
+| +---------+ | | +---------+ | | +---------+ | | +---------+ | | +---------+ | | +---------+ |
+| |Deal name| | | |Deal name| | | |Deal Late| | | |  cards  | | | |  cards  | | | |  cards  | |
+| |Org      | | | |Org      | | | |(pink)   | | | |         | | | |         | | | |         | |
+| |Contact  | | | |Contact  | | | |Contact  | | | |         | | | |         | | | |         | |
+| |$24,000  | | | |$85,000  | | | |$36,000  | | | |         | | | |         | | | |         | |
+| | 12 Feb  | | | | 29 Jan  | | | | 18 Dec  | | | |         | | | |         | | | |         | |
+| |[==   ]10%| | |[===  ]25%| | |[==== ]50%| | |         | | | |         | | | |         | |
+| +---------+ | | +---------+ | | +---------+ | | +---------+ | | +---------+ | | +---------+ |
++-------------+ +-------------+ +-------------+ +-------------+ +-------------+ +-------------+
+  stage tint      stage tint      stage tint      stage tint      pale grey       paler grey
 ```
 
-There are six columns, 264px wide, with 12px gaps, and the board scrolls sideways if the window is narrower. Each column header is a white panel holding the stage chip with its count, the total value in JetBrains Mono 20/500, and expected revenue for open stages. The column body below it is a rounded area in `--column`, a slightly deeper tint of the page. Cards are white, 10px radius, and lead with their value so money is the first thing read down a column. **Add deal** sits at the top of each column body, as a quiet button.
+The page header holds the title, the open pipeline and expected revenue totals (label 13/600 muted, figure JetBrains Mono 20/500), and a Sea Green **Add deal** button on the right. There are six columns sharing the width with 10px gaps, each at least 200px wide, and the board scrolls sideways if the window is narrower.
+
+Each column is one rounded area (16px radius) tinted in its stage's color at 16%: Won is `#DCE5E8` and Lost is `--column`. The header sits inside it: the stage name in its `-text` color at 15/700 (Midnight for Won and Lost), the count in a pale round chip, the total value in JetBrains Mono 20/500, and expected revenue for open stages. Below it, **Add deal** is a quiet half-white button across the column.
+
+Cards are white, 10px radius. Each shows the deal name in 14/600 (with a Late chip on the right if late), then organization and main contact in 12px muted, then the value in JetBrains Mono 15/500 with the close date on the right, and last a thin probability meter in the stage color with the percentage beside it. Won's meter is Midnight and Lost's is grey. A late card is tinted `--late-tint` and its date and percentage are in `--alert-text`.
 
 While a card is dragged it lifts with a soft shadow, and the others slide apart around a pale slot showing where it will land.
 
@@ -581,11 +594,11 @@ The brand skill is the source for all of this.
 |---|---|---|---|
 | `--page` | `#F0F4F5` | Page background, row hover | |
 | `--panel` | `#FFFFFF` | Panels, cards, tables | |
-| `--column` | `#E6EDEF` | Pipeline column bodies | Midnight 10.19:1 |
+| `--column` | `#E6EDEF` | Lost column body, hover on the pane's fold button | Midnight 10.19:1 |
 | `--ink` | `#073B4C` Midnight | Headings and body text | 12.08:1 on white |
 | `--ink-muted` | `#4B6E79` | Labels, secondary text | 5.52:1 on white, 4.98:1 on page |
-| `--sidebar` | `#073B4C` Midnight | Sidebar | |
-| `--sidebar-ink` | `#CDD8DB` Sea Mist | Sidebar text | 8.3:1 |
+| `--sidebar` | `#073B4C` Midnight | Navigation rail, revenue panel | |
+| `--sidebar-ink` | `#CDD8DB` Sea Mist | Rail text, text on the revenue panel | 8.3:1 |
 | `--primary` | `#06D6A0` Sea Green, Midnight text | Main buttons, current section, New | 6.4:1 |
 | `--primary-text` | `#037A5C` | Sea Green as text or icons | 5.33:1 on white, 4.71:1 on its tint |
 | `--secondary` | `#FFC145` Marigold, Midnight text | Qualified | 7.46:1 |
@@ -630,10 +643,11 @@ Stage-change entries use Cerulean, which marks them as information.
 | Panel heading | Instrument Sans | 16/24 | 600 |
 | Body, table text | Instrument Sans | 14/20 | 400 |
 | Labels, column headings, chips | Instrument Sans | 13/18 | 600 |
-| Dashboard summary line | Instrument Serif | 22/30 | 400 |
-| Headline figures | JetBrains Mono | 30/36 | 500 |
+| Dashboard summary line | Instrument Serif | 30/38 | 400 |
+| Headline figures | JetBrains Mono | 28/36 | 500 |
 | Board and column totals | JetBrains Mono | 20/26 | 500 |
-| Card value | JetBrains Mono | 18/24 | 500 |
+| Card value | JetBrains Mono | 15/20 | 500 |
+| Rail labels | Instrument Sans | 11/14 | 500 |
 | Money, counts and dates in tables | JetBrains Mono | 13/20 | 400, tabular figures |
 | Probability and date on cards, chart axes | JetBrains Mono | 12/16 | 400 |
 
@@ -641,8 +655,8 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 
 ### Shapes
 
-- Panels and the sidebar have a 16px radius, cards 10px, inputs and buttons 8px, and chips are fully round.
-- Panels are white on the page background with no outline. The only shadows are on a dragged card, the form panel and dialogs.
+- Panels, the rail and the dashboard pane have a 16px radius, cards 10px, inputs and buttons 8px, and chips are fully round.
+- Panels are white on the page background with no outline. The revenue panel is the one Midnight panel. The only shadows are on a dragged card, the form panel and dialogs.
 - There are no gradient fills apart from the light fill under the revenue line. There are no borders on one edge of a panel, and no line across the top of the page.
 - Late cards are marked by the chip and the tint, never a colored edge.
 - Labels are in sentence case, not capitals.
@@ -650,10 +664,10 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 
 ### Charts
 
-- **Line chart:** a 2.5px Sea Green line with a 12% Sea Green fill below it. The current month's segment is dashed and labelled "so far", so an unfinished month doesn't look like a fall in sales. Dots appear on hover only.
-- **Bar chart:** won in Sea Green and lost in `--lost`, side by side per month, with 4px rounded tops. The current month is lighter and labelled "so far".
-- **Pipeline band:** one 64px-tall bar split into the four open stages, sized by value with 2px gaps. A small stage keeps a minimum width so its label fits.
-- **Sales funnel:** stacked segments narrowing from New to Won, in stage colors, with 2px gaps and rounded corners. Each segment is as wide as the value that reached it. The stage name sits inside in its text color, the value sits to the right in ink, and the share carried forward sits between segments in a small pale pill. Build it with Recharts' `FunnelChart` and a custom `shape`.
+- **Line chart:** on the Midnight revenue panel, a smooth 3px Sea Green line with a 20% Sea Green fill below it. Grid lines are Sea Mist at 14% and axis text is Sea Mist. The current month's segment is dashed and labelled "so far", so an unfinished month doesn't look like a fall in sales. The best month has a Midnight dot ringed in Sea Green and a Sea Green pill above it with its value in Midnight. Other dots appear on hover only. Use Recharts' `monotone` curve.
+- **Bar chart:** won in Sea Green and lost in `--lost`, side by side per month, with 3px rounded tops and a Won and Lost key at the top right of the panel. The axis counts whole deals. The current month is lighter and labelled "so far".
+- **Pipeline band:** one 26px-tall bar split into the four open stages, sized by value with 2px gaps. Below it, a key for each stage in four columns: a color square and the stage name, the value in JetBrains Mono 16/500, and "8 deals, expected $31,000".
+- **Sales funnel:** one funnel shape, top-down from New to Won. Each stage is a centred 30px bar with 8px corners in its stage color, as wide as the value that reached it (at least 84px so its name fits), with the stage name inside in its ink. Between bars, a 30px connector tapers from the bar above to the bar below, filled in the lower stage's 16% tint (`#DCE5E8` for Won), so the bars read as one shape. On each connector sits a white pill with a pale outline, "78% reach Qualified", in JetBrains Mono 11px. The weakest step's pill has a Coral-text outline and text. To the right, in a column aligned right, each bar's value in JetBrains Mono 13/500 ink, and on each connector row the value that dropped out in muted ink, such as "−$650k", with ", weakest step" after it on the weakest one. Above the funnel, the win rate in JetBrains Mono 26/500 `--primary-text`, followed by "of the value that entered New was won". Build it as a small SVG component, not with Recharts, since `FunnelChart` can't draw the connectors and side labels this way. Hovering a bar shows its value and its share of New in the usual tooltip.
 - **All charts:** one value axis per chart, pale horizontal grid lines only, axis text in `--ink-muted` JetBrains Mono 12px, and a hover tooltip as a small white panel. Money on axes is shortened with its currency, such as `$40k` and `$1.2M`.
 
 ### Motion
@@ -663,6 +677,7 @@ Quick and quiet:
 - The revenue line draws in once on load, over 600ms.
 - During a drag, cards slide apart over 150ms, and a dropped card settles over 150ms.
 - The form panel slides in over 200ms. Dialogs and messages fade in over 150ms.
+- The dashboard's right pane folds and opens over 200ms, and the charts resize with it.
 - Nothing else moves. Under reduced motion, all of it is instant.
 
 ### Words
@@ -671,7 +686,7 @@ Plain business English, short labels, sentence case and no exclamation marks.
 
 | Where | Text |
 |---|---|
-| Buttons | Add deal, Save deal, Delete deal, Log activity, Mark done |
+| Buttons | Add deal, Save deal, Delete deal, Log activity, Mark done, Hide follow-ups, Show follow-ups |
 | Messages | Deal saved. Deal deleted. Marked as Won. Close date set to today, probability 100%. |
 | Field errors | Enter a name. Choose an organization. Enter a value of $0 or more. |
 | Failed save | Couldn't save the deal. Try again. |
@@ -689,7 +704,20 @@ Money always carries its currency: `$48,000`, and `$48,000.50` only when there a
 
 ## Chosen design
 
-Not chosen yet. Three mockups of the dashboard and pipeline will go in `docs/mockups/`, each with a screenshot. The project owner's choice and reasons will be recorded here, and the build then follows that mockup for layout and look. The figures in the mockups are examples, and the app's sample data follows M1 to M5.
+**Mockup 4, Workbench plus** (`docs/mockups/4-workbench-plus.html`), chosen by the project owner on 23 Dec 2026. The build follows it for layout and look. Its screenshots are `4-workbench-plus-dashboard.png`, `4-workbench-plus-dashboard-collapsed.png` and `4-workbench-plus-pipeline.png`. Add `#pipeline` to the address for the board, and `?pane=closed` to open the dashboard with the pane folded.
+
+Three mockups were made first: `1-ledger`, `2-spotlight` and `3-workbench`. Mockup 4 combines what the owner liked in two of them:
+
+| Part | Taken from | Owner's feedback |
+|---|---|---|
+| Overall look and feel: rail, summary line, figures panel, open pipeline band | Mockup 3 | Liked the overall look and feel of the mockup 3 dashboard. |
+| Revenue won by month: Midnight panel, smooth Sea Green line and fill, best month in a pill | Mockup 2 | Preferred mockup 2's chart. |
+| Deals won and lost: side-by-side bars with a key | Mockup 2 | Preferred mockup 2's chart. |
+| Sales funnel | Mockup 2, improved | Liked mockup 2's funnel but said it could be even better. Mockup 4 joins the bars into one shape and adds the value dropped at each step, the weakest step and the overall win rate (H6). |
+| Follow-ups and Recent activity pane | Mockup 3, made collapsible | Wanted mockup 3's right pane, but able to fold away (H7a). |
+| Pipeline board | Mockup 3, unchanged | Happy with mockup 3's pipeline. |
+
+The figures in the mockups are examples, and the app's sample data follows M1 to M5. In the mockups the charts are SVGs that scale with the panel, so their text grows when the pane is folded. In the app, chart text stays at the sizes in [Type](#type) and only the plot widens.
 
 ## Commands and first run
 
