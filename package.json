@@ -1,0 +1,26 @@
+{
+  "name": "accountable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/test.mjs",
+    "seed": "node scripts/seed.mjs",
+    "typecheck": "tsc -p frontend/tsconfig.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
+    "test:unit": "npm run test --workspace frontend",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66",
+    "@types/node": "^26.6.12",
+    "concurrently": "10.1",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,46 @@
+/* Every color token from the spec. The brand skill is the source for all of them. */
+:root {
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --column: #e6edef;
+  --ink: #073b4c;
+  --ink-muted: #4b6e79;
+  --sidebar: #073b4c;
+  --sidebar-ink: #cdd8db;
+
+  --primary: #06d6a0;
+  --primary-text: #037a5c;
+  --secondary: #ffc145;
+  --secondary-text: #8a5a00;
+  --tertiary: #f78c6b;
+  --tertiary-text: #b4462a;
+  --info: #118ab2;
+  --info-text: #0d6e8e;
+  --alert: #ef476f;
+  --alert-text: #c42850;
+  --won: #073b4c;
+  --won-ink: #cdd8db;
+  --lost: #9db0b6;
+  --late-tint: #fdecf1;
+  --grid: #e3eaec;
+
+  /* Each color at 16% on white */
+  --tint-primary: #d7f8f0;
+  --tint-secondary: #fff5e1;
+  --tint-tertiary: #feede7;
+  --tint-info: #d9ecf3;
+  --tint-alert: #fce2e8;
+  --tint-won: #dce5e8;
+
+  --scrim: rgba(7, 59, 76, 0.28);
+  --shadow-lift: 0 12px 26px rgba(7, 59, 76, 0.2);
+  --shadow-panel: 0 16px 48px rgba(7, 59, 76, 0.22);
+
+  --sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-panel: 16px;
+  --radius-card: 10px;
+  --radius-control: 8px;
+}

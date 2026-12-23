@@ -1,0 +1,47 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font: 600 12px/18px var(--sans);
+  white-space: nowrap;
+  flex: none;
+}
+
+.late {
+  background: var(--alert-text);
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 1px 7px;
+}
+
+.overdue {
+  background: var(--tint-alert);
+  color: var(--alert-text);
+}
+
+.grey {
+  background: var(--column);
+  color: var(--ink);
+}
+
+.done {
+  background: var(--tint-primary);
+  color: var(--primary-text);
+}
+
+/* Stages: small chips use the tint and the dark text color (spec, Stage colors). */
+.new { background: var(--tint-primary); color: var(--primary-text); }
+.qualified { background: var(--tint-secondary); color: var(--secondary-text); }
+.proposal { background: var(--tint-tertiary); color: var(--tertiary-text); }
+.negotiation { background: var(--tint-info); color: var(--info-text); }
+.won { background: var(--won); color: var(--won-ink); }
+.lost { background: var(--lost); color: var(--ink); }
+
+/* Contact status uses the brand's trio. */
+.customer { background: var(--tint-primary); color: var(--primary-text); }
+.statusQualified { background: var(--tint-secondary); color: var(--secondary-text); }
+.lead { background: var(--tint-tertiary); color: var(--tertiary-text); }

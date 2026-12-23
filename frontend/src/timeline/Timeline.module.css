@@ -1,0 +1,107 @@
+.timeline {
+  display: grid;
+  gap: 4px;
+}
+
+.log {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--grid);
+}
+
+.logRow {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.logRow > .grow {
+  flex: 1;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 12px;
+  padding: 10px 6px;
+  border-radius: var(--radius-card);
+  align-items: start;
+}
+
+.entry:hover {
+  background: var(--page);
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.call { background: var(--tint-primary); color: var(--primary-text); }
+.email { background: var(--tint-secondary); color: var(--secondary-text); }
+.note { background: var(--tint-tertiary); color: var(--tertiary-text); }
+.stage { background: var(--tint-info); color: var(--info-text); }
+
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.when {
+  font: 400 12px/16px var(--mono);
+  color: var(--ink-muted);
+}
+
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tick input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary-text);
+  margin: 0;
+}
+
+.entryActions {
+  display: flex;
+  gap: 2px;
+  opacity: 0.7;
+}
+
+.entry:hover .entryActions,
+.entry:focus-within .entryActions {
+  opacity: 1;
+}
+
+.more {
+  justify-self: start;
+  margin-top: 8px;
+}

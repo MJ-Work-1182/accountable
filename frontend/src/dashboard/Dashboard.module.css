@@ -1,0 +1,522 @@
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 26px 28px 32px;
+}
+
+.greeting {
+  font: 400 30px/38px var(--serif);
+  margin: 6px 0 20px;
+}
+
+.alert {
+  color: var(--alert-text);
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.panelHead h2 {
+  font: 600 16px/24px var(--sans);
+}
+
+.sub {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.m {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+/* Headline figures */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 8px;
+  margin-bottom: 14px;
+}
+
+.figure {
+  display: block;
+  padding: 8px 16px;
+  border-radius: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.figure:hover {
+  background: var(--page);
+  text-decoration: none;
+}
+
+.figureLabel {
+  font: 600 13px/18px var(--sans);
+  color: var(--ink-muted);
+}
+
+.figureValue {
+  font: 500 28px/36px var(--mono);
+  letter-spacing: -0.02em;
+  margin: 4px 0 2px;
+  white-space: nowrap;
+}
+
+.figureNote {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+/* Revenue: the Midnight panel */
+.revenue {
+  background: var(--won);
+  color: var(--won-ink);
+  border-radius: var(--radius-panel);
+  padding: 20px 22px 12px;
+}
+
+.revenue .panelHead {
+  margin-bottom: 2px;
+}
+
+.revenue h2 {
+  color: #fff;
+}
+
+.revenue .sub {
+  color: var(--won-ink);
+}
+
+.revenue .note {
+  font-size: 13px;
+}
+
+.revenue .m {
+  color: #fff;
+}
+
+.chartBox {
+  position: relative;
+  width: 100%;
+}
+
+.darkEmpty {
+  font: 400 22px/30px var(--serif);
+  color: var(--won-ink);
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+
+/* Funnel */
+.rate {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 2px 0 14px;
+}
+
+.rateBig {
+  font: 500 26px/32px var(--mono);
+  letter-spacing: -0.02em;
+  color: var(--primary-text);
+}
+
+.rateText {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.funnelSvg text {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--ink-muted);
+}
+
+.funnelBar {
+  cursor: default;
+}
+
+.funnelTip {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+/* Tooltips */
+.tooltip {
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: var(--radius-control);
+  box-shadow: 0 6px 18px rgba(7, 59, 76, 0.16);
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.tooltip strong {
+  display: block;
+  font-weight: 600;
+}
+
+.tooltip .m {
+  font-size: 12px;
+}
+
+/* Pipeline band */
+.band {
+  margin-top: 14px;
+}
+
+.stack {
+  display: flex;
+  height: 26px;
+  border-radius: 8px;
+  overflow: hidden;
+  gap: 2px;
+  margin: 6px 0 12px;
+}
+
+.stack:focus-visible {
+  outline-offset: 3px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.keyName {
+  font: 600 13px/18px var(--sans);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+  flex: none;
+}
+
+.keyValue {
+  font: 500 16px/22px var(--mono);
+  margin-top: 2px;
+}
+
+.keyNote {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.fill-new { background: var(--primary); }
+.fill-qualified { background: var(--secondary); }
+.fill-proposal { background: var(--tertiary); }
+.fill-negotiation { background: var(--info); }
+
+.empty {
+  font: 400 22px/30px var(--serif);
+  color: var(--ink-muted);
+  padding: 24px 0;
+  text-align: center;
+}
+
+/* The right pane */
+.pane {
+  margin: 12px 12px 12px 0;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  width: 360px;
+  overflow: hidden;
+  transition: width 200ms ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pane.folded {
+  width: 84px;
+}
+
+.paneOpen {
+  padding: 20px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 360px;
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+
+.paneTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.paneTop h2,
+.recentHeading {
+  font: 600 18px/26px var(--sans);
+}
+
+.recentHeading {
+  margin-top: 18px;
+}
+
+.overdueChip {
+  background: var(--tint-alert);
+  color: var(--alert-text);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font: 600 12px/18px var(--sans);
+  white-space: nowrap;
+}
+
+.toggle {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  border: 0;
+  background: var(--page);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  cursor: pointer;
+  flex: none;
+}
+
+.toggle:hover {
+  background: var(--column);
+}
+
+.strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  width: 84px;
+  height: 100%;
+}
+
+.strip .toggle {
+  margin: 0;
+}
+
+.badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--alert-text);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font: 600 13px/1 var(--mono);
+}
+
+.badge.soon {
+  background: var(--column);
+  color: var(--ink);
+}
+
+.badgeLabel {
+  font: 500 11px/13px var(--sans);
+  color: var(--ink-muted);
+  text-align: center;
+  margin-top: -8px;
+  width: 60px;
+}
+
+.vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font: 600 13px/18px var(--sans);
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.group {
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px/16px var(--sans);
+  color: var(--ink-muted);
+  margin: 14px 0 4px;
+}
+
+.group .count {
+  font-family: var(--mono);
+}
+
+.group.overdue {
+  color: var(--alert-text);
+}
+
+.followUps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.followUp {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-card);
+  align-items: start;
+}
+
+.followUp.late {
+  background: var(--late-tint);
+}
+
+.followUp input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--primary-text);
+  cursor: pointer;
+}
+
+.followUpText {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.followUpDate {
+  font: 400 12px/18px var(--mono);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.followUp.late .followUpDate {
+  color: var(--alert-text);
+}
+
+.link {
+  color: var(--info-text);
+  font-size: 13px;
+}
+
+.later {
+  padding: 8px 10px;
+  font: 600 14px/20px var(--sans);
+  color: var(--info-text);
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.later:hover {
+  background: var(--page);
+}
+
+.paneEmpty {
+  font: 400 20px/28px var(--serif);
+  color: var(--ink-muted);
+  padding: 10px 0;
+}
+
+.recent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recentItem {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.dot-stage { background: var(--tint-info); color: var(--info-text); }
+.dot-call { background: var(--tint-primary); color: var(--primary-text); }
+.dot-email { background: var(--tint-secondary); color: var(--secondary-text); }
+.dot-note { background: var(--tint-tertiary); color: var(--tertiary-text); }
+
+.when {
+  font: 400 12px/16px var(--mono);
+  color: var(--ink-muted);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.more {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.main,
+.paneOpen {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(7, 59, 76, 0.22) transparent;
+}
+
+/* The tooltip is a white panel even on the Midnight revenue panel. */
+.revenue .tooltip .m {
+  color: var(--ink);
+}

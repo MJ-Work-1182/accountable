@@ -1,0 +1,255 @@
+/* The pipeline page doesn't scroll as a whole: each column scrolls by itself (P10). */
+.page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 18px;
+  flex: none;
+}
+
+.total {
+  font: 600 13px/18px var(--sans);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.total .figure {
+  font: 500 20px/26px var(--mono);
+  color: var(--ink);
+  margin-left: 8px;
+}
+
+.header .add {
+  margin-left: auto;
+}
+
+.board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(200px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.column {
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.new { background: var(--tint-primary); }
+.qualified { background: var(--tint-secondary); }
+.proposal { background: var(--tint-tertiary); }
+.negotiation { background: var(--tint-info); }
+.won { background: var(--tint-won); }
+.lost { background: var(--column); }
+
+.columnHeader {
+  padding: 12px 14px 6px;
+  flex: none;
+}
+
+.nameRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  font: 700 15px/20px var(--sans);
+  margin: 0;
+}
+
+.new .name { color: var(--primary-text); }
+.qualified .name { color: var(--secondary-text); }
+.proposal .name { color: var(--tertiary-text); }
+.negotiation .name { color: var(--info-text); }
+.won .name,
+.lost .name { color: var(--ink); }
+
+.count {
+  font: 500 12px/16px var(--mono);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.value {
+  font: 500 19px/26px var(--mono);
+  letter-spacing: -0.01em;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+.expected {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ink-muted);
+  min-height: 18px;
+}
+
+.expected .figure {
+  font-family: var(--mono);
+  color: var(--ink);
+}
+
+.addInColumn {
+  margin: 0 8px 7px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--radius-card);
+  font: 600 13px/18px var(--sans);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  flex: none;
+}
+
+.won .addInColumn,
+.lost .addInColumn {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.addInColumn:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 60px;
+}
+
+.card {
+  background: var(--panel);
+  border-radius: var(--radius-card);
+  padding: 10px 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  flex: none;
+}
+
+.card.late {
+  background: var(--late-tint);
+}
+
+.card:hover {
+  box-shadow: 0 0 0 1px rgba(7, 59, 76, 0.12);
+}
+
+/* Where a dragged card will land: a pale slot. */
+.card.slot {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 2px rgba(7, 59, 76, 0.25);
+}
+
+.card.slot > * {
+  visibility: hidden;
+}
+
+.card.lifted {
+  transform: rotate(-2deg);
+  box-shadow: var(--shadow-lift);
+  cursor: grabbing;
+}
+
+.dealName {
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.dealName > span:first-child,
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.line {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+
+.foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.money {
+  font: 500 15px/20px var(--mono);
+}
+
+.small {
+  font: 400 11px/16px var(--mono);
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.late .small {
+  color: var(--alert-text);
+  font-weight: 500;
+}
+
+.meterRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.meter {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--grid);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.meter-new { background: var(--primary); }
+.meter-qualified { background: var(--secondary); }
+.meter-proposal { background: var(--tertiary); }
+.meter-negotiation { background: var(--info); }
+.meter-won { background: var(--won); }
+.meter-lost { background: var(--lost); }
+
+.cards,
+.board {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(7, 59, 76, 0.22) transparent;
+}

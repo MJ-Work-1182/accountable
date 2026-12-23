@@ -1,0 +1,33 @@
+{
+  "about": "Expected revenue per deal: value × probability, rounded half up to the nearest cent. Read by pytest and Vitest.",
+  "cases": [
+    { "value_cents": 4800000, "probability": 25, "expected_cents": 1200000 },
+    { "value_cents": 4800050, "probability": 10, "expected_cents": 480005 },
+    { "value_cents": 1, "probability": 50, "expected_cents": 1 },
+    { "value_cents": 3, "probability": 50, "expected_cents": 2 },
+    { "value_cents": 1, "probability": 49, "expected_cents": 0 },
+    { "value_cents": 12345, "probability": 10, "expected_cents": 1235 },
+    { "value_cents": 12345, "probability": 30, "expected_cents": 3704 },
+    { "value_cents": 99999, "probability": 33, "expected_cents": 33000 },
+    { "value_cents": 250, "probability": 75, "expected_cents": 188 },
+    { "value_cents": 250, "probability": 25, "expected_cents": 63 },
+    { "value_cents": 3600000, "probability": 50, "expected_cents": 1800000 },
+    { "value_cents": 123456789, "probability": 75, "expected_cents": 92592592 },
+    { "value_cents": 4800000, "probability": 0, "expected_cents": 0 },
+    { "value_cents": 4800000, "probability": 100, "expected_cents": 4800000 },
+    { "value_cents": 0, "probability": 50, "expected_cents": 0 },
+    { "value_cents": 0, "probability": 0, "expected_cents": 0 },
+    { "value_cents": 0, "probability": 100, "expected_cents": 0 }
+  ],
+  "totals": [
+    {
+      "about": "Rounded per deal, then added up: 3 × 1.5 cents is 6 cents, not 4.5 rounded to 5.",
+      "deals": [
+        { "value_cents": 3, "probability": 50 },
+        { "value_cents": 3, "probability": 50 },
+        { "value_cents": 3, "probability": 50 }
+      ],
+      "expected_cents": 6
+    }
+  ]
+}

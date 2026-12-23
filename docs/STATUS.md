@@ -1,4 +1,29 @@
-The MVP is in the Design stage, on the `mvp` branch. No code yet.
+The MVP is built from `docs/plan.md`, on the `mvp` branch, and ready for the owner to try.
+
+## Running Accountable
+
+**Once, before the first run,** install two free tools:
+
+1. **Node.js**, version 24 or later, from [nodejs.org](https://nodejs.org) (choose the LTS download).
+2. **uv**, from [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/). It looks after Python for you.
+
+**To start it,** open a terminal in this folder and type:
+
+```
+npm run dev
+```
+
+The first time, it downloads what it needs, which takes a minute or two and needs the internet. After that it works offline. When it says **Accountable is running at http://localhost:5173**, open that address in Chrome.
+
+**Keep the terminal window open** while you use Accountable. Closing it, or pressing **Ctrl+C** in it, stops the app. Your data is kept, so run `npm run dev` again next time.
+
+**To start again from the sample data,** run `npm run seed`. It lists what will be lost and asks you to type `yes`. This can't be undone.
+
+**To back up your data,** stop the app, then copy the file `data/accountable.db` somewhere safe. To restore, stop the app and copy it back.
+
+**To check everything works,** run `npm test`.
+
+## Progress
 
 - Done: `docs/intent.md` agreed. An interview settled the rules for deleting records, which links are required, Won and Lost on the pipeline, which timelines show an activity, the probability of close for each stage, the close date when a deal is won or lost, and the dashboard's 12-month range.
 - Done: `docs/spec.md` agreed, with requirements, technical design and visual design. All 8 concerns at its top were settled by accepting their recommendations.
@@ -10,4 +35,12 @@ The MVP is in the Design stage, on the `mvp` branch. No code yet.
 - Done: the owner confirmed mockup 4 as the chosen design on 23 Dec 2026.
 - Done: `docs/plan.md` written, with the files that change, nine phases of work, the risks and the tests that prove it.
 - Done: `docs/plan.md` gained Foundation rules (SQLite only in `db.py`, code grouped by area, no layers or generic CRUD, `today` passed in, nothing for undesigned features), two matching risks and a check at the end of each phase. `docs/spec.md` now splits `schemas/` by area.
-- Next: the owner questions the plan, then a fresh session builds the MVP from it.
+- Done: Phase 1, skeleton and commands. `npm run dev` sets up, checks the ports, starts both servers and prints the address; Ctrl+C stops both. `npm test` runs the type check, pytest, Vitest and Playwright. Playwright starts its own servers and database per worker and fails a test on any console error, warning or outside request. Starlette 1.11 wants `httpx2` for its TestClient, so the dev group uses that in place of `httpx`.
+- Done: Phase 2, data model and rules. `db.py` (foreign keys on, busy timeout, write lock, `BEGIN IMMEDIATE` for writes), the five tables, `rules.py` (usual probabilities, late, expected revenue, `apply_stage_change`, moves and renumbering) and `shared/expected-revenue-cases.json`, with `test_rules.py`, `test_expected_revenue.py` and `test_moves.py`.
+- Done: Phase 3, sample data, first start and seeding. `sample_data.py` builds M3's records and full stage histories from the day of seeding. A new database is built under `accountable.creating.db` and renamed once filled; an existing one is never seeded. `npm run seed` shows what will be lost and asks for `yes`, takes `--yes`, and stops without wiping when no one is at the keyboard. Tested by `test_sample_data.py` (an ordinary day, the 1st of a month, 31 Dec and 1 Mar) and `test_startup.py`.
+- Done: Phase 4, the API. Every route in the spec's API table, schemas per area with plain-words errors per field, merged timelines, trusted hosts, JSON-only bodies and no CORS. Tested by `test_records.py`, `test_deletes.py`, `test_validation.py`, `test_timeline.py`, `test_security.py` and `test_moves.py`.
+- Done: Phase 5, dashboard data. `dashboard.py` works out the figures and notes, 12 months of revenue and won/lost (zeros for empty months), the band, the funnel from stage history (share kept, value dropped, weakest step, win rate), follow-ups grouped and recent activity, all in one `GET /api/dashboard` reply (about 5ms on the sample data). Tested by `test_dashboard.py` and `test_funnel.py`.
+- Done: Phase 6, frontend foundation, tables, forms and deleting. Brand tokens and local fonts, the rail, the connection-lost banner, failed-read and empty states, the three tables (search ignoring case and accents, sort with blanks last, 50 a page, all kept in the address, Contacts status filter), the side-panel forms with plain-words errors and **Add "…"** in the organization picker, and delete previews that say what goes with a record. Tested by the `lib`, `DataTable` and `DealForm` Vitest files, `start.spec.ts`, `records.spec.ts` and `data.spec.ts`. Stage and status use the browser's own dropdown rather than Radix Select.
+- Done: Phase 7, record pages, timelines and the pipeline. Organization, contact and deal pages (stage dropdown on the deal page), timelines with **Log activity**, follow-up chips, instant tick and untick, edit and delete, **Show more**. The pipeline matches mockup 4: stage-tinted columns that scroll on their own, totals that change as a card lands, **Add deal** per column, Late tint, drag with the mouse or keyboard (Space, arrows, Space, Escape) with screen-reader announcements, rollback with a message on failure, and P8's message on Won or Lost. Tested by `totals.test.ts`, `reorder.test.ts`, `pipeline.spec.ts` and `activities.spec.ts`; the dashboard tick is tested with Phase 8.
+- Done: Phase 8, the dashboard, matching mockup 4 at 1440×900 with the pane open and folded. The greeting and summary, four linked figures, the revenue line on the Midnight panel (dashed "so far" month, best-month pill, drawn in once), won and lost bars, the SVG sales funnel (`funnelGeometry.ts`), the open pipeline band, and the follow-ups pane that folds to an 84px strip and remembers it. Ticking a follow-up done leaves the list at once and comes back if the save fails. Every chart and list has an empty state and a text summary. Tested by `funnelGeometry.test.ts`, `useSidePane.test.ts`, `SidePane.test.tsx` and `dashboard.spec.ts`.
+- Done: Phase 9, hardening and the check by hand. `failures.spec.ts`, `quality.spec.ts` (keyboard reach and focus rings, AA contrast on every screen, chart summaries, reduced motion, 1280×720 and 1440×900), `security.spec.ts` and `stress.spec.ts` (at the Q1 sizes: dashboard data about 10ms, tables about 100ms, search keystrokes under 20ms, drag frames under 40ms for 95% of frames). Fixed along the way: tables too wide at 1280px (text now wraps between words, emails and websites are cut short with the full text on hover), slow drags at 500 deals, instant ticks on timelines, a keyboard move that went down instead of across, and an invisible tooltip figure on the revenue chart. `npm test` passes from a clean copy with no `node_modules`, `.venv` or `data/`, and `npm run dev` starts with npm and uv forced offline.

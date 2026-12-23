@@ -1,0 +1,159 @@
+.panel {
+  padding: 16px 18px 12px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 300px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--page);
+  color: var(--ink-muted);
+}
+
+.searchBox:focus-within {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+.searchBox input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding: 9px 0;
+  outline: none;
+  color: var(--ink);
+  min-width: 0;
+}
+
+.searchBox input::placeholder {
+  color: var(--ink-muted);
+}
+
+.count {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font: 400 13px/18px var(--mono);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+  table-layout: auto;
+}
+
+.table th {
+  text-align: left;
+  font: 600 13px/18px var(--sans);
+  color: var(--ink-muted);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.table th.right {
+  text-align: right;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font: inherit;
+  color: inherit;
+  border-radius: 4px;
+}
+
+.sortButton:hover {
+  color: var(--ink);
+}
+
+th[aria-sort="ascending"] .sortButton,
+th[aria-sort="descending"] .sortButton {
+  color: var(--ink);
+}
+
+.row {
+  height: 44px;
+  cursor: pointer;
+}
+
+/* Text wraps onto a second line when the window is narrow; numbers, dates and actions stay on one. */
+.row td {
+  padding: 6px 10px;
+  max-width: 280px;
+}
+
+.row td :global(.mono) {
+  white-space: nowrap;
+}
+
+.row td:first-child {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+.row td:last-child {
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.row:hover td {
+  background: var(--page);
+}
+
+.row td.right {
+  text-align: right;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.actionsHead {
+  width: 84px;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+  width: 84px;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 2px;
+}
+
+.pageText {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.name:hover {
+  text-decoration: underline;
+}
+
+.dateCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+}
