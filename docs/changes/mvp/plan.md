@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/spec.md` describes, for the intent in `docs/intent.md`. The spec is the source for every rule, word and size. This file says what gets built, in what order, what could go wrong and how we'll know it works. Where this plan and the spec disagree, the spec wins and this file gets corrected.
+This plan builds what `docs/spec.md` describes, for the intent in `docs/changes/mvp/intent.md`. The spec is the source for every rule, word and size. This file says what gets built, in what order, what could go wrong and how we'll know it works. Where this plan and the spec disagree, the spec wins and this file gets corrected.
 
 The look follows mockup 4, `docs/mockups/4-workbench-plus.html`. Open it with `#pipeline` for the board and `?pane=closed` for the folded pane.
 

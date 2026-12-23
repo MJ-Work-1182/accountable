@@ -1,4 +1,4 @@
-The MVP is built from `docs/plan.md`, on the `mvp` branch, and ready for the owner to try.
+The MVP is built from `docs/changes/mvp/plan.md`, on the `mvp` branch, and ready for the owner to try. `docs/spec.md` describes the product as it stands.
 
 ## Running Accountable
 
@@ -25,7 +25,7 @@ The first time, it downloads what it needs, which takes a minute or two and need
 
 ## Progress
 
-- Done: `docs/intent.md` agreed. An interview settled the rules for deleting records, which links are required, Won and Lost on the pipeline, which timelines show an activity, the probability of close for each stage, the close date when a deal is won or lost, and the dashboard's 12-month range.
+- Done: `docs/intent.md` (now `docs/changes/mvp/intent.md`) agreed. An interview settled the rules for deleting records, which links are required, Won and Lost on the pipeline, which timelines show an activity, the probability of close for each stage, the close date when a deal is won or lost, and the dashboard's 12-month range.
 - Done: `docs/spec.md` agreed, with requirements, technical design and visual design. All 8 concerns at its top were settled by accepting their recommendations.
 - Done: `docs/spec.md` rewritten in full detail. Concerns are split into Decided, Worth knowing and Calls made. Part 1 has numbered requirements (shell, tables, forms, deleting, stage changes, activities, record pages, pipeline, dashboard, sample data, running, quality). Part 2 covers architecture, the finished repo layout, libraries with versions, data model, backend rules, API, frontend, screens with wireframes, visual design, motion, words, commands, security and testing.
 - Done: `docs/TECH_STACK.md` lists the libraries and technical choices from the spec.
@@ -33,7 +33,7 @@ The first time, it downloads what it needs, which takes a minute or two and need
 - Done: mockup 4, `4-workbench-plus`, made from the owner's feedback: mockup 3's look and pipeline, mockup 2's revenue and won-and-lost charts, an improved funnel (joined shape, value dropped per step, weakest step, win rate), and a follow-ups pane that folds to a strip (`?pane=closed`). Screenshots of the dashboard open and folded, and of the pipeline.
 - Done: `docs/spec.md` records mockup 4 under "Chosen design", with the reasons. H1, H6 and H7 are updated, H7a is new, and the shell, dashboard, pipeline, type, tokens, charts and motion sections now match mockup 4.
 - Done: the owner confirmed mockup 4 as the chosen design on 23 Dec 2026.
-- Done: `docs/plan.md` written, with the files that change, nine phases of work, the risks and the tests that prove it.
+- Done: `docs/plan.md` (now `docs/changes/mvp/plan.md`) written, with the files that change, nine phases of work, the risks and the tests that prove it.
 - Done: `docs/plan.md` gained Foundation rules (SQLite only in `db.py`, code grouped by area, no layers or generic CRUD, `today` passed in, nothing for undesigned features), two matching risks and a check at the end of each phase. `docs/spec.md` now splits `schemas/` by area.
 - Done: Phase 1, skeleton and commands. `npm run dev` sets up, checks the ports, starts both servers and prints the address; Ctrl+C stops both. `npm test` runs the type check, pytest, Vitest and Playwright. Playwright starts its own servers and database per worker and fails a test on any console error, warning or outside request. Starlette 1.11 wants `httpx2` for its TestClient, so the dev group uses that in place of `httpx`.
 - Done: Phase 2, data model and rules. `db.py` (foreign keys on, busy timeout, write lock, `BEGIN IMMEDIATE` for writes), the five tables, `rules.py` (usual probabilities, late, expected revenue, `apply_stage_change`, moves and renumbering) and `shared/expected-revenue-cases.json`, with `test_rules.py`, `test_expected_revenue.py` and `test_moves.py`.
@@ -46,6 +46,7 @@ The first time, it downloads what it needs, which takes a minute or two and need
 - Done: Phase 9, hardening and the check by hand. `failures.spec.ts`, `quality.spec.ts` (keyboard reach and focus rings, AA contrast on every screen, chart summaries, reduced motion, 1280×720 and 1440×900), `security.spec.ts` and `stress.spec.ts` (at the Q1 sizes: dashboard data about 10ms, tables about 100ms, search keystrokes under 20ms, drag frames under 40ms for 95% of frames). Fixed along the way: tables too wide at 1280px (text now wraps between words, emails and websites are cut short with the full text on hover), slow drags at 500 deals, instant ticks on timelines, a keyboard move that went down instead of across, and an invisible tooltip figure on the revenue chart. `npm test` passes from a clean copy with no `node_modules`, `.venv` or `data/`, and `npm run dev` starts with npm and uv forced offline.
 - Done: `npm test` now runs every step even when an earlier one fails, prints a pass/fail summary and exits non-zero if any test fails (checked with a deliberately failing test). Vitest, like Playwright, now fails on a stray `.only`. `AGENTS.md` says to run `npm test` and fix failures before calling work finished.
 - Done: compared the running app with mockup 4 in Playwright (dashboard open and folded, and the pipeline). Layout, colours and type match; the figures differ only because the sample data is dated from today. Two fixes: the follow-ups pane now shows the first 4 overdue and the first 3 for the next 7 days, as the mockup does, with **Show N more** for the rest (group counts stay whole), so Recent activity stays in view; and the revenue chart's axis now uses round steps with room above the top month ($0, $100k, $200k), with grid lines only at those steps. Tested by `revenueAxis.test.ts`, `dashboard.spec.ts` and `start.spec.ts`. Folded, the mockup's charts grow taller because its SVGs scale; the spec keeps chart text at fixed sizes, so the app only widens them.
+- Done: docs reorganized for future changes. `intent.md` and `plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement, who uses it and what isn't in it yet, and matches what was built (pane counts, JSON errors, working offline, the repo layout). `AGENTS.md` says to read the spec first and only the current branch's change folder, and `docs/review.md` flags code the spec doesn't describe.
 
 ## Review findings (23 Dec 2026)
 
