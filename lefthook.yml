@@ -1,0 +1,40 @@
+# Git hooks, installed by `npm install` (and by setup.mjs if they're missing).
+# pre-commit formats the staged files, then lints, type-checks and scans them for secrets.
+# The tests are left to `npm run check`, so a commit stays quick.
+pre-commit:
+  piped: true # the formatting runs first, so the checks see what will be committed
+  jobs:
+    - name: format frontend (Prettier)
+      root: frontend/
+      run: node ../node_modules/prettier/bin/prettier.cjs --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: format backend (ruff format)
+      glob: "{backend,e2e}/**/*.py"
+      run: uv run --no-sync ruff format {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: lint frontend (ESLint)
+            root: frontend/
+            glob: "**/*.{ts,tsx,js}"
+            run: node ../node_modules/eslint/bin/eslint.js --max-warnings 0 --no-warn-ignored {staged_files}
+
+          - name: lint backend (ruff check)
+            glob: "{backend,e2e}/**/*.py"
+            run: uv run --no-sync ruff check {staged_files}
+
+          # Types are checked across the whole project, since a change in one file can break another.
+          - name: types frontend (tsc)
+            glob: "{frontend,e2e}/**/*.{ts,tsx}"
+            run: node node_modules/typescript/bin/tsc -p frontend/tsconfig.json && node node_modules/typescript/bin/tsc -p e2e/tsconfig.json
+
+          - name: types backend (ty)
+            glob: "{backend,e2e}/**/*.py"
+            run: uv run --no-sync ty check backend e2e
+
+          - name: secrets (gitleaks)
+            run: node scripts/gitleaks.mjs --staged

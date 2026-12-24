@@ -32,6 +32,14 @@ function needsNpmInstall() {
   return existsSync(lock) && statSync(marker).mtimeMs < statSync(lock).mtimeMs;
 }
 
+// The pre-commit hook in lefthook.yml. lefthook's own install script normally sets it up, but npm
+// can be told to skip install scripts. Not in a git checkout (a downloaded zip), there's nothing to do.
+function installGitHooks() {
+  const hooks = join(ROOT, ".git", "hooks");
+  if (!existsSync(hooks) || existsSync(join(hooks, "pre-commit"))) return;
+  run(process.execPath, [join(ROOT, "node_modules", "lefthook", "bin", "index.js"), "install"]);
+}
+
 export function setup({ quiet = false } = {}) {
   const major = Number(process.versions.node.split(".")[0]);
   if (major < 24) {
@@ -56,6 +64,7 @@ export function setup({ quiet = false } = {}) {
   }
 
   run("uv", ["sync", "--frozen", "--quiet"]);
+  installGitHooks();
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

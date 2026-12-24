@@ -294,6 +294,10 @@ The browser only talks to one address, so the backend needs no cross-origin setu
 package.json, package-lock.json   root scripts; frontend/ is an npm workspace
 pyproject.toml, uv.lock           the backend as an installable package
 playwright.config.ts
+lefthook.yml                      the pre-commit hook: format the staged files, then lint, types and gitleaks
+.claude/hooks/
+  check-on-stop.mjs               Claude Code Stop hook: npm run check:quick, failures sent back once
+  protect-env.mjs                 Claude Code PreToolUse hook: refuses any edit to .env
 shared/
   expected-revenue-cases.json     cases read by both the pytest and Vitest suites
 scripts/
@@ -782,7 +786,15 @@ There's no sign-in, so the app relies on being reachable only from this computer
 
 `npm test` runs the TypeScript type checks for the frontend and the end-to-end tests (Vite doesn't check types) and ty for the backend, then pytest, Vitest and Playwright, using databases of their own. pytest (statements and branches together) and Vitest (each of statements, branches, functions and lines) fail under 80% unit test coverage. Every step runs even if an earlier one fails, it prints a pass or fail summary, and it exits non-zero if any test fails. Vitest and Playwright fail on a stray `.only`.
 
-`npm run check` runs Prettier and ESLint (TypeScript, React Hooks and jsx-a11y recommended rules, no warnings allowed) on `frontend/`, ruff format and ruff check on `backend/` and `e2e/`, a maximum cyclomatic complexity of 15 per function (ESLint's `complexity`, ruff's C901), and gitleaks over every commit and over the working copy minus what git ignores (so `.env` can hold real secrets), then everything `npm test` runs. `npm run check:quick` leaves out Playwright. ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the `frontend` workspace keeps TypeScript 6.0 for typescript-eslint while tsc runs TypeScript 7.
+`npm run check` runs Prettier and ESLint (TypeScript, React Hooks and jsx-a11y recommended rules, no warnings allowed) on `frontend/`, ruff format and ruff check on `backend/` and `e2e/`, a maximum cyclomatic complexity of 15 per function (ESLint's `complexity`, ruff's C901), and gitleaks over every commit and over the working copy minus what git ignores (so `.env` can hold real secrets), then everything `npm test` runs. `npm run check:quick` leaves out Playwright.
+
+Three hooks run checks without being asked:
+
+- **Pre-commit (lefthook).** `npm install` installs it, and `setup.mjs` does if it's missing. It formats the staged files (Prettier, ruff format) and stages the result. Then it runs ESLint and ruff check on them, tsc and ty across the project, and gitleaks on the staged changes. It leaves out the tests so a commit stays quick.
+- **Claude Code Stop hook.** In `.claude/settings.json`. When a turn ends it runs `npm run check:quick`, and if that fails it blocks the stop once and sends the failures back. The next stop goes through, so it can't loop, and the owner is told if the check still fails. A turn that changed nothing since the last pass skips the check.
+- **Claude Code PreToolUse hook.** It refuses any edit to `.env` or `.env.*` (but not `.env.example`), whether by the file tools or by a shell command that names the file.
+
+ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the `frontend` workspace keeps TypeScript 6.0 for typescript-eslint while tsc runs TypeScript 7.
 
 **Backend (pytest)**, each test on a fresh temporary database:
 

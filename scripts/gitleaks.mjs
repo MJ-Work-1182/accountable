@@ -1,6 +1,7 @@
 // The secrets scan: gitleaks over every commit in the history, then over the files in the working
 // copy that git would commit. The git-ignored .env (and anything else git ignores) is skipped,
-// because it's where secrets are meant to live.
+// because it's where secrets are meant to live. With --staged, it scans only the staged changes,
+// for the pre-commit hook.
 //
 // gitleaks is a single program, not an npm or Python package, so the pinned version is downloaded
 // once into node_modules/.cache and checked against its published SHA-256 before it's used.
@@ -110,12 +111,20 @@ function writeWorkingCopyConfig() {
   return path;
 }
 
+function scanEverything() {
+  const historyClean = scan("Every commit", ["git", "--log-opts=--all", "."]);
+  const config = writeWorkingCopyConfig();
+  const workingCopyClean = scan("\nThe working copy, without the files git ignores", ["dir", ".", "--config", config]);
+  rmSync(config);
+  return historyClean && workingCopyClean;
+}
+
 if (!existsSync(executable)) await install();
 
-const historyClean = scan("Every commit", ["git", "--log-opts=--all", "."]);
-const config = writeWorkingCopyConfig();
-const workingCopyClean = scan("\nThe working copy, without the files git ignores", ["dir", ".", "--config", config]);
-rmSync(config);
+// --staged, for the pre-commit hook: only what's about to be committed.
+const clean = process.argv.includes("--staged")
+  ? scan("The staged changes", ["git", "--pre-commit", "--staged", "."])
+  : scanEverything();
 
-if (!historyClean || !workingCopyClean) fail("gitleaks found what looks like a secret. See above for where.");
+if (!clean) fail("gitleaks found what looks like a secret. See above for where.");
 console.log("\nNo secrets found.");
