@@ -295,6 +295,7 @@ package.json, package-lock.json   root scripts; frontend/ is an npm workspace
 pyproject.toml, uv.lock           the backend as an installable package
 playwright.config.ts
 lefthook.yml                      the pre-commit hook: format the staged files, then lint, types and gitleaks
+.github/workflows/ci.yml          CI on every push: gitleaks first, then npm run check; the Playwright report on failure
 .claude/hooks/
   check-on-stop.mjs               Claude Code Stop hook: npm run check:quick, failures sent back once
   protect-env.mjs                 Claude Code PreToolUse hook: refuses any edit to .env
@@ -781,6 +782,7 @@ There's no sign-in, so the app relies on being reachable only from this computer
 - Website links must be `http` or `https`, so a saved value can't run a script when clicked. Links open in a new tab with `rel="noopener noreferrer"`.
 - Text is always rendered as text, never as HTML.
 - The database file stays out of git.
+- CI needs no secrets and only reads the repo. On every push to any branch it scans with gitleaks before installing anything, then runs `npm run check` with the Google Chrome already on GitHub's runner.
 
 ## Testing
 

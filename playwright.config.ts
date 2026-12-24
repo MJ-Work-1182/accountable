@@ -10,7 +10,8 @@ export default defineConfig({
   workers: 4,
   fullyParallel: false,
   forbidOnly: true,
-  reporter: [["list"]],
+  // The HTML report (playwright-report/, git-ignored) is what CI uploads when a run fails.
+  reporter: [["list"], ["html", { open: "never" }]],
   use: {
     channel: "chrome",
     viewport: { width: 1440, height: 900 },

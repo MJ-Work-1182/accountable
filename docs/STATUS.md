@@ -55,6 +55,10 @@ The first time, it downloads what it needs, which takes a minute or two and need
   - **Tests, pre-commit:** probe files. Real commits were blocked by an ESLint error, a type error, a ruff error and a fake AWS key. A ty error was caught. Formatting was fixed and staged, and a partly staged file kept its unstaged lines.
   - **Tests, `.env` guard:** 14 sample tool calls, and live.
   - **Tests, Stop hook:** passing, unchanged and failing code, on the first stop and on the stop after a block.
+- Done: CI in `.github/workflows/ci.yml`, one job named `check`, on every push to any branch.
+  - **Steps:** gitleaks first (`scripts/gitleaks.mjs`, the pinned and checked binary, over the full history), then Node 26 and the latest uv (setup-uv pinned to v10.4.2), `npm ci`, and `npm run check` with the runner's Google Chrome. On a failure it uploads `playwright-report/`, which Playwright now writes on every run. It needs no secrets.
+  - **Checked locally:** the workflow passes GitHub's workflow schema, the lockfile has the Linux builds of its native packages, a found secret fails the gitleaks step, and `npm run check` passes and writes the report.
+  - **Not yet:** a run on GitHub itself.
 
 ## Review findings (23 Dec 2026)
 

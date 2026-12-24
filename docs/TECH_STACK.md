@@ -27,7 +27,7 @@ Prefer popular, well-supported libraries to custom code, such as for the data ta
 
 `docs/spec.md` lists the version of each, checked on 22 Dec 2026.
 
-For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
+For now it runs locally. GitHub Actions (`.github/workflows/ci.yml`) runs `npm run check` on every push. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
 

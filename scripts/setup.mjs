@@ -33,10 +33,11 @@ function needsNpmInstall() {
 }
 
 // The pre-commit hook in lefthook.yml. lefthook's own install script normally sets it up, but npm
-// can be told to skip install scripts. Not in a git checkout (a downloaded zip), there's nothing to do.
+// can be told to skip install scripts. Not in a git checkout (a downloaded zip), or in CI, where no
+// one commits, there's nothing to do.
 function installGitHooks() {
   const hooks = join(ROOT, ".git", "hooks");
-  if (!existsSync(hooks) || existsSync(join(hooks, "pre-commit"))) return;
+  if (process.env.CI || !existsSync(hooks) || existsSync(join(hooks, "pre-commit"))) return;
   run(process.execPath, [join(ROOT, "node_modules", "lefthook", "bin", "index.js"), "install"]);
 }
 
