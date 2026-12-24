@@ -19,7 +19,7 @@ A dark mode with a toggle on every page, across every section.
 
 ## Decisions
 
-- **The toggle sits at the foot of the rail, above the date.** It's a sun or moon icon button with an accessible name ("Switch to dark mode" or "Switch to light mode") and `aria-pressed`. Page headers don't change.
+- **The toggle sits at the foot of the rail, above the date.** It's a moon icon button in light mode and a sun in dark mode. Its accessible name is always "Dark mode", with `aria-pressed` set to `true` in dark mode. Page headers don't change.
 - **Dark surfaces follow the brand skill.** The page is `#04232E`, panels and cards are black, and ink is Sea Mist. Accent colors are lightened where they're used as text.
 - **The rail stays Midnight, and the revenue panel goes black** like every other panel. It keeps its Sea Green line.
 - **Light mode is proven unchanged with before and after screenshots.** Light-mode shots of the dashboard and the pipeline, taken before and after the change, are saved in docs/changes/dark-mode/ and compared by eye. There's no automated pixel test.

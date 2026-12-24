@@ -20,7 +20,7 @@ One salesperson, using Accountable on their own computer every day. No other sys
 
 ### Not in Accountable yet
 
-Sign-in, user accounts or several users; a record of who did what; using it from anywhere but the computer it runs on; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Sign-in, user accounts or several users; a record of who did what; using it from anywhere but the computer it runs on; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
 
@@ -36,15 +36,18 @@ Later, Supabase will provide sign-in and the database, and the app will be deplo
 6. **A reopened deal keeps its close date.** Moving a won or lost deal back to an open stage gives it that stage's usual probability. Its close date is in the past, so it shows as late until someone sets a new one.
 7. **Stage-change entries are read-only.** "Moved from Proposal to Negotiation" can't be edited or deleted, and goes only when its deal is deleted.
 8. **Sample dates are relative to the day of seeding**, so a fresh copy always has 12 months of history, deals closing soon and follow-ups due this week.
+9. **Dark mode is chosen by hand, and light is the default.** The app doesn't follow the device's own dark mode setting. The choice is kept in `localStorage`, like the dashboard pane, and light mode looks exactly as it did before dark mode was added, apart from the toggle.
+10. **Dark mode follows the brand skill's dark surfaces.** The page is `#04232E`, panels and cards are black, and ink is Sea Mist. The rail stays Midnight in both modes. The revenue panel is Midnight in light mode and black in dark mode, like every other panel. Won's fill flips to Sea Mist with Midnight text, because Midnight hardly shows on black. Sea Green and Marigold are bright enough to be their own text color on black. Coral, Cerulean and Raspberry get lighter text tokens.
 
 ### Worth knowing
 
-9. **There's no backup and no export.** Everything lives in one file, `data/accountable.db`. Deleting the folder, `git clean -x`, `npm run seed` or a lost laptop loses it all. `npm run seed` shows what will be lost and asks for `yes` first. `docs/STATUS.md` says that copying that file is the backup.
-10. **No migrations.** The tables are created by SQLAlchemy's `create_all`, which doesn't change tables that already exist. A change to the tables means `npm run seed`, which wipes the data. Migrations (Alembic) come in with Supabase, or sooner if the tables change after real data goes in.
-11. **Windows is the tested platform.** The same command is meant to work on Mac, Linux and Windows. Nothing is platform-specific, with every script in Node and no shell syntax, but Mac and Linux are unproven until someone tries them.
-12. **Chrome is the tested browser.** The end-to-end tests use the installed Google Chrome. Edge shares its engine and should behave the same. Firefox and Safari aren't checked.
-13. **The stable drag-and-drop package is quiet.** `@dnd-kit/core` 6.3.1 was last released in December 2024, but it is still the most used. Its successor, `@dnd-kit/react`, is at 0.5.4 and still before 1.0. Accountable uses the stable package.
-14. **Lost's grey is faint against white** (2.25:1), so a Lost block or chip always carries the word "Lost" in Midnight, which reads at 5.36:1 on it.
+11. **There's no backup and no export.** Everything lives in one file, `data/accountable.db`. Deleting the folder, `git clean -x`, `npm run seed` or a lost laptop loses it all. `npm run seed` shows what will be lost and asks for `yes` first. `docs/STATUS.md` says that copying that file is the backup.
+12. **No migrations.** The tables are created by SQLAlchemy's `create_all`, which doesn't change tables that already exist. A change to the tables means `npm run seed`, which wipes the data. Migrations (Alembic) come in with Supabase, or sooner if the tables change after real data goes in.
+13. **Windows is the tested platform.** The same command is meant to work on Mac, Linux and Windows. Nothing is platform-specific, with every script in Node and no shell syntax, but Mac and Linux are unproven until someone tries them.
+14. **Chrome is the tested browser.** The end-to-end tests use the installed Google Chrome. Edge shares its engine and should behave the same. Firefox and Safari aren't checked.
+15. **The stable drag-and-drop package is quiet.** `@dnd-kit/core` 6.3.1 was last released in December 2024, but it is still the most used. Its successor, `@dnd-kit/react`, is at 0.5.4 and still before 1.0. Accountable uses the stable package.
+16. **Lost's grey is faint against white** (2.25:1), so a Lost block or chip always carries the word "Lost" in Midnight, which reads at 5.36:1 on it. On black it reads well (9.32:1), and the word stays.
+17. **Pipeline columns stand out from the dark page by hue only.** Each stage tint at 18% on black is about as light as `#04232E` (1.02 to 1.1:1), just as the light tints are about as light as the light page. The black cards on them are what carry the columns.
 
 ### Other calls
 
@@ -92,10 +95,12 @@ Nothing in [Not in Accountable yet](#not-in-accountable-yet) is built, and nothi
 
 - **N1.** A sidebar on every screen links to the five sections: Dashboard, Pipeline, Deals, Contacts and Organizations. The app opens on the Dashboard.
 - **N2.** Every section and record has its own address (`/`, `/pipeline`, `/deals`, `/deals/42` and so on), so refresh, back and forward all work.
-- **N3.** The app is designed for light mode at 1280px wide and up. There's no phone layout.
+- **N3.** The app is designed for 1280px wide and up, in light mode and dark mode. There's no phone layout.
 - **N4.** Opening a record that no longer exists, or an address that couldn't be one such as `/deals/abc`, shows "This deal no longer exists." (or contact, or organization) with a link back to its section. An unknown address shows "This page doesn't exist." with a link to the Dashboard. The sidebar stays in both cases.
 - **N5.** If the backend can't be reached, a banner says "Can't reach Accountable. Check that it's still running." The app never shows a blank screen. The browser losing its internet connection doesn't count, because the backend is on the same computer.
 - **N6.** If a screen's data can't be read for any other reason, including an unexpected error in the backend, the screen says so and offers **Try again**. What's already showing stays, and a failed read never shows zeros or an empty list as if they were real.
+- **N7.** A **Dark mode** button at the foot of the rail switches the whole app between light and dark, straight away and without a reload. That covers every section and screen, the charts, the form panel, dialogs, pickers, menus, tooltips and messages. The app opens in light mode until the button is first pressed.
+- **N8.** The app remembers the mode in `localStorage` (`accountable.theme`, `light` or `dark`), so it stays the way it was left after a refresh or a restart. It's applied before the first paint, so a reload in dark mode never flashes light. If `localStorage` can't be read or holds anything else, the app opens in light mode, and the button still works for that visit.
 
 ## Tables
 
@@ -266,7 +271,7 @@ Nothing in [Not in Accountable yet](#not-in-accountable-yet) is built, and nothi
 
 - **Q1.** At 1,000 contacts, 500 deals and 5,000 activities: the dashboard's data arrives in under 300ms, a table opens in under a second, a search keystroke updates within 100ms, and dragging a card stays smooth.
 - **Q2.** No errors or warnings in the browser's console, on any screen.
-- **Q3.** Every control can be reached by keyboard, with a visible focus ring. Text meets WCAG AA contrast. Each chart has a text summary for screen readers. Animations respect the system's reduced motion setting.
+- **Q3.** Every control can be reached by keyboard, with a visible focus ring. Text meets WCAG AA contrast in both modes. Each chart has a text summary for screen readers. Animations respect the system's reduced motion setting.
 - **Q4.** Chrome is the supported browser.
 
 ---
@@ -324,13 +329,14 @@ backend/accountable/
   routes/                         meta, organizations, contacts, deals, activities, pipeline, dashboard
 backend/tests/
 frontend/
-  index.html, vite.config.ts, vitest.config.ts, tsconfig.json
+  index.html                      with a small inline script that applies the saved mode before the first paint
+  vite.config.ts, vitest.config.ts, tsconfig.json
   src/
     main.tsx, App.tsx             routes, the query client and the shell
-    theme/                        tokens.css, fonts.css, base.css
+    theme/                        tokens.css (light and dark values), fonts.css, base.css, useTheme.ts
     lib/                          api client, money and date formatting, search, greeting, useToday
     api/                          TanStack Query hooks and the API's types
-    components/                   Shell, ConnectionBanner, DataTable, RecordPicker, ConfirmDelete, FormPanel, Chip, Money, LoadFailed, EmptyState, NotFound
+    components/                   Shell, ThemeToggle, ConnectionBanner, DataTable, RecordPicker, ConfirmDelete, FormPanel, Chip, Money, LoadFailed, EmptyState, NotFound
     forms/                        organization, contact, deal and activity forms, and the small Add organization form
     timeline/                     Timeline, TimelineEntry, LogActivity, FollowUpChip
     pipeline/                     Board, Column, DealCard, totals.ts, reorder.ts, messages.ts
@@ -495,12 +501,17 @@ The list routes return every row, and the tables search, sort and page in the br
 - **Dragging:** a pointer must move 6px before a drag starts, so a click still opens the deal. dnd-kit's keyboard sensor and its screen reader announcements give P9. Cards are memoized so dragging stays smooth at 500 deals.
 - **URL state:** table search, sort, filter and page are read from and written to the query string.
 - **Forms:** one Zod schema per record checks the form. The backend checks again, and its field errors are shown on the same fields.
+- **Mode:** the mode is a `data-theme` attribute on `<html>`, `light` or `dark`. `tokens.css` gives every token its light value on `:root` and its dark value on `:root[data-theme="dark"]`, and sets `color-scheme` to match, so the browser's own dropdowns, date pickers and scrollbars follow too. Nothing outside `tokens.css` names a color. CSS Modules, the Recharts props and the funnel's SVG all use `var(--token)`, so switching mode is one attribute change with no re-render of the charts. The inline script in `index.html` reads `accountable.theme` and sets the attribute before the page draws. `useTheme` keeps it, `localStorage` and the button in step. Sonner's messages are styled from the tokens through Sonner's own CSS variables, so they need no `theme` prop. No new packages are needed.
 
 ## Screens
+
+The screens below are described in light mode. Dark mode keeps every layout, size and font, and changes only the colors, each to its token's dark value (see [Color tokens](#color-tokens)). So "a white panel" here means `--panel`, which is black in dark mode. Where dark mode differs in more than color values, it says so.
 
 ### Shell
 
 A narrow Midnight rail, 76px wide, floats on the page with 12px of space around it and a 16px radius, so there's no line down the edge of the page. At the top is the Accountable mark: a 40px Sea Green rounded square with a Midnight "A", with the full name as its accessible label. Below it are the five sections, each a lucide icon (20px) above a label in Instrument Sans 11/500, Sea Mist: Dashboard (`layout-dashboard`), Pipeline (`columns-3`), Deals (`handshake`), Contacts (`users`), Organizations (`building-2`, with the label split as "Organi-zations"). The current section has a Sea Green tint behind it (16%), a Sea Green icon and a white label. Today's date sits at the foot of the rail in JetBrains Mono 11px, Sea Mist, on two lines.
+
+Just above the date is the **Dark mode** button (N7): a 40px round icon button with a 20px lucide icon in Sea Mist, `moon` in light mode and `sun` in dark mode. Its accessible name is always "Dark mode", with `aria-pressed` set to `true` in dark mode, and it shows "Dark mode" as a tooltip on hover. It has the same hover tint as the section links and the usual focus ring. The rail is Midnight in both modes, so the button looks the same in either. It doesn't move anything else on the rail.
 
 The content area has 28px padding. Each page starts with its title and its main action on one line.
 
@@ -536,9 +547,9 @@ This follows mockup 4. At 1440×900 with the pane open, the figures, the revenue
 +----+  +-------------------------------------------------+ +-----------------------+
 ```
 
-The main column holds, top to bottom: the summary line, the four figures on one white panel, the revenue chart on a Midnight panel at full width, the sales funnel and the won and lost chart side by side, and the open pipeline band. Panels have 14px gaps. The figures panel has four columns: label in 13/600 muted ink, figure in JetBrains Mono 28/500, note in 13/400 muted ink with its number in JetBrains Mono.
+The main column holds, top to bottom: the summary line, the four figures on one white panel, the revenue chart on the revenue panel at full width, the sales funnel and the won and lost chart side by side, and the open pipeline band. Panels have 14px gaps. The figures panel has four columns: label in 13/600 muted ink, figure in JetBrains Mono 28/500, note in 13/400 muted ink with its number in JetBrains Mono.
 
-The **revenue panel** is Midnight with a white heading, and a note under it in Sea Mist: "This month so far $96,000 · Best month November $183,000". The best month is marked on the line with a Sea Green pill holding its value. The value axis uses round steps with room above the top month, such as $0, $100k and $200k, with grid lines only at those steps.
+The **revenue panel** is `--feature`, Midnight in light mode and black in dark mode, with a white heading, and a note under it in Sea Mist: "This month so far $96,000 · Best month November $183,000". The best month is marked on the line with a Sea Green pill holding its value. The value axis uses round steps with room above the top month, such as $0, $100k and $200k, with grid lines only at those steps.
 
 The **right pane** is a white panel 360px wide, floating with 12px of space like the rail, and as tall as the window. It holds Follow-ups (heading 18/600, a Raspberry tint chip with the overdue count, and the fold button on the right), showing the first 4 overdue and the first 3 for the next 7 days (H7), then Recent activity with its 6 newest entries and **Show all** for the rest (H8). Overdue follow-ups sit on a `--late-tint` block each, with the date in `--alert-text`. Folded, the pane becomes an 84px strip holding the open button, a Raspberry circle with the overdue count over the word "overdue", a pale circle with the count for the next 7 days, and "Follow-ups" written upwards. The fold slides over 200ms.
 
@@ -607,15 +618,15 @@ Pipeline   Open pipeline $1,040,000   Expected revenue $321,000      [+ Add deal
 
 The page header holds the title, the open pipeline and expected revenue totals (label 13/600 muted, figure JetBrains Mono 20/500), and a Sea Green **Add deal** button on the right. There are six columns sharing the width with 10px gaps, each at least 200px wide, and the board scrolls sideways if the window is narrower.
 
-Each column is one rounded area (16px radius) tinted in its stage's color at 16%: Won is `#DCE5E8` and Lost is `--column`. The header sits inside it: the stage name in its `-text` color at 15/700 (Midnight for Won and Lost), the count in a pale round chip, the total value in JetBrains Mono 20/500, and expected revenue for open stages. Below it, **Add deal** is a quiet half-white button across the column.
+Each column is one rounded area (16px radius) tinted with its stage's `--tint-*`: Won is `--tint-won` and Lost is `--column`. The header sits inside it: the stage name in its `-text` color at 15/700 (`--ink` for Won and Lost), the count in a round `--overlay` chip, the total value in JetBrains Mono 20/500, and expected revenue for open stages. Below it, **Add deal** is a quiet `--overlay-soft` button across the column. Both overlays are half-white in light mode and half-black in dark mode.
 
-Cards are white, 10px radius. Each shows the deal name in 14/600 (with a Late chip on the right if late), then organization and main contact in 12px muted, then the value in JetBrains Mono 15/500 with the close date on the right, and last a thin probability meter in the stage color with the percentage beside it. Won's meter is Midnight and Lost's is grey. A late card is tinted `--late-tint` and its date and percentage are in `--alert-text`.
+Cards are white, 10px radius. Each shows the deal name in 14/600 (with a Late chip on the right if late), then organization and main contact in 12px muted, then the value in JetBrains Mono 15/500 with the close date on the right, and last a thin probability meter in the stage color with the percentage beside it. Won's meter is `--won` and Lost's is `--lost`. A late card is tinted `--late-tint` and its date and percentage are in `--alert-text`.
 
 While a card is dragged it lifts with a soft shadow, and the others slide apart around a pale slot showing where it will land.
 
 ### Forms and dialogs
 
-The form panel slides in from the right, 440px wide, over a light Midnight scrim. Labels sit above the fields, errors under them, and **Save deal** / **Cancel** sit at the bottom. The delete dialog is centred and 440px wide. It holds the message from the Deleting table, then **Cancel** and a Raspberry button named for the action, such as **Delete contact**.
+The form panel slides in from the right, 440px wide, over `--scrim`, a light Midnight wash in light mode and a black one in dark mode. Labels sit above the fields, errors under them, and **Save deal** / **Cancel** sit at the bottom. The form panel, the delete dialog, the small Add organization form, pickers, menus, tooltips and messages all sit on `--raised`, which is white in light mode and a lifted dark teal in dark mode, so they stand out from the black panels under them. The delete dialog is centred and 440px wide. It holds the message from the Deleting table, then **Cancel** and a `--danger` button with white text, named for the action, such as **Delete contact**.
 
 ## Visual design
 
@@ -623,30 +634,67 @@ The brand skill is the source for all of this.
 
 ### Color tokens
 
-| Token | Value | Use | Contrast |
+Every color lives in `frontend/src/theme/tokens.css` and nowhere else. Each token has a light value and a dark value. The light values are the colors the app had before dark mode, so light mode looks the same. Contrast figures are WCAG ratios, light first, then dark.
+
+**Surfaces and ink**
+
+| Token | Light | Dark | Use | Contrast |
+|---|---|---|---|---|
+| `--page` | `#F0F4F5` | `#04232E` | Page background, row hover | |
+| `--panel` | `#FFFFFF` | `#000000` | Panels, cards, tables, inputs | |
+| `--raised` | `#FFFFFF` | `#0E2F3A` | Form panel, dialogs, pickers, menus, tooltips, messages | Dark: Sea Mist 9.72:1, muted 5.46:1 |
+| `--column` | `#E6EDEF` | `#0B2F3B` | Lost column body, hover on the pane's fold button | Midnight 10.19:1 / Sea Mist 9.73:1 |
+| `--ink` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Headings and body text | 12.08:1 on white / 14.44:1 on black, 11.24:1 on page |
+| `--ink-muted` | `#4B6E79` | `#8DA5AD` | Labels, secondary text | 5.52:1 on white, 4.98:1 on page / 8.12:1 on black, 6.32:1 on page, 5.46:1 on raised |
+| `--fill-ink` | `#073B4C` | `#073B4C` | Text on Sea Green, Marigold, Coral and Lost fills, and on Won in dark mode | See the fills below |
+| `--on-strong` | `#FFFFFF` | `#FFFFFF` | White text: the current section, the revenue panel's heading and figures, Cerulean fills, `--danger` | 12.08:1 on Midnight / 21:1 on black |
+| `--sidebar` | `#073B4C` Midnight | `#073B4C` Midnight | Navigation rail | |
+| `--sidebar-ink` | `#CDD8DB` Sea Mist | `#CDD8DB` Sea Mist | Rail text and icons | 8.3:1 |
+| `--feature` | `#073B4C` Midnight | `#000000` | Revenue panel, and the best month's dot | Sea Mist 8.3:1 / 14.44:1 |
+| `--feature-grid` | Sea Mist at 14% | Sea Mist at 14% | Grid lines on the revenue panel | |
+| `--grid` | `#E3EAEC` | `#173540` | Other chart grid lines | |
+
+**Brand colors**
+
+| Token | Light | Dark | Use | Contrast |
+|---|---|---|---|---|
+| `--primary` | `#06D6A0` Sea Green | the same | Main buttons, current section, New. `--fill-ink` text | 6.4:1 |
+| `--primary-hover` | `#05C793` | the same | Main buttons on hover | |
+| `--primary-text` | `#037A5C` | `#06D6A0` | Sea Green as text or icons | 5.33:1 on white, 4.71:1 on its tint / 11.13:1 on black, 8.5:1 on its tint |
+| `--secondary` | `#FFC145` Marigold | the same | Qualified. `--fill-ink` text | 7.46:1 |
+| `--secondary-text` | `#8A5A00` | `#FFC145` | Marigold as text | 5.93:1 on white, 5.48:1 on its tint / 12.97:1 on black, 9.52:1 on its tint |
+| `--tertiary` | `#F78C6B` Coral | the same | Proposal. `--fill-ink` text | 5.13:1 |
+| `--tertiary-text` | `#B4462A` | `#FF9E80` | Coral as text | 5.45:1 on white, 4.8:1 on its tint / 10.45:1 on black, 8.33:1 on its tint |
+| `--info` | `#118AB2` Cerulean | the same | Negotiation, focus ring, stage-change icons | White bold 14px+ only (3.96:1). As a focus ring, 5.3:1 on black, 4.13:1 on page, 3.57:1 on raised |
+| `--info-text` | `#0D6E8E` | `#4CB8DD` | Cerulean as text, links | 5.77:1 on white, 4.74:1 on its tint / 9.21:1 on black, 7.91:1 on its tint |
+| `--alert` | `#EF476F` Raspberry | the same | Late, overdue | White bold 14px+ only (3.62:1) |
+| `--alert-text` | `#C42850` | `#FF7A98` | Raspberry as text | 5.58:1 on white, 4.56:1 on its tint / 8.49:1 on black, 7.25:1 on its tint and on `--late-tint` |
+| `--danger` | `#C42850` | the same | Delete buttons, with white text | 5.58:1 |
+| `--danger-hover` | `#A91F43` | the same | Delete buttons on hover | 7.08:1 |
+| `--won` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Won fills and meters | |
+| `--won-ink` | `#CDD8DB` Sea Mist | `#073B4C` Midnight | Text on `--won` | 8.3:1 |
+| `--lost` | `#9DB0B6` | the same | Lost. `--fill-ink` text | 5.36:1. The fill is 2.25:1 on white / 9.32:1 on black |
+| `--late-tint` | `#FDECF1` | `#2B0D14` | Late cards, overdue follow-ups | Midnight 10.61:1 / Sea Mist 12.34:1 |
+| `--tint-*` | Each color at 16% on white | Each color at 18% on black | Chip backgrounds and pipeline columns, with the matching `-text` color | |
+
+The dark tints are `--tint-primary` `#01271D`, `--tint-secondary` `#2E230C`, `--tint-tertiary` `#2C1913`, `--tint-info` `#031920`, `--tint-alert` `#2B0D14`, and `--tint-won` `#252727` (Sea Mist at 18%). Sea Mist reads at 10.33:1 or more on all of them, and muted ink at 5.81:1 or more.
+
+**Small parts**
+
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| `--page` | `#F0F4F5` | Page background, row hover | |
-| `--panel` | `#FFFFFF` | Panels, cards, tables | |
-| `--column` | `#E6EDEF` | Lost column body, hover on the pane's fold button | Midnight 10.19:1 |
-| `--ink` | `#073B4C` Midnight | Headings and body text | 12.08:1 on white |
-| `--ink-muted` | `#4B6E79` | Labels, secondary text | 5.52:1 on white, 4.98:1 on page |
-| `--sidebar` | `#073B4C` Midnight | Navigation rail, revenue panel | |
-| `--sidebar-ink` | `#CDD8DB` Sea Mist | Rail text, text on the revenue panel | 8.3:1 |
-| `--primary` | `#06D6A0` Sea Green, Midnight text | Main buttons, current section, New | 6.4:1 |
-| `--primary-text` | `#037A5C` | Sea Green as text or icons | 5.33:1 on white, 4.71:1 on its tint |
-| `--secondary` | `#FFC145` Marigold, Midnight text | Qualified | 7.46:1 |
-| `--secondary-text` | `#8A5A00` | Marigold as text | 5.93:1 on white, 5.48:1 on its tint |
-| `--tertiary` | `#F78C6B` Coral, Midnight text | Proposal | 5.13:1 |
-| `--tertiary-text` | `#B4462A` | Coral as text | 5.45:1 on white, 4.8:1 on its tint |
-| `--info` | `#118AB2` Cerulean | Negotiation, focus ring, stage-change icons | white bold 14px+ only (3.96:1) |
-| `--info-text` | `#0D6E8E` | Cerulean as text, links | 5.77:1 on white, 4.74:1 on its tint |
-| `--alert` | `#EF476F` Raspberry | Late, overdue, delete buttons | white bold 14px+ only (3.62:1) |
-| `--alert-text` | `#C42850` | Raspberry as text | 5.58:1 on white, 4.56:1 on its tint |
-| `--won` | `#073B4C` Midnight, Sea Mist text | Won | 8.3:1 |
-| `--lost` | `#9DB0B6`, Midnight text | Lost | 5.36:1 |
-| `--late-tint` | `#FDECF1` | Late cards | Midnight 10.61:1 |
-| `--tint-*` | Each color at 16% on white | Chip backgrounds, with the matching `-text` color | |
-| `--grid` | `#E3EAEC` | Chart grid lines | |
+| `--field-border`, `--field-border-hover` | `#C9D6DA`, `#9DB0B6` | `#56767F`, `#7A949C` | Input outlines |
+| `--pill-edge` | `#CDD8DB` | `#2E4A54` | Outline of the funnel's step pills |
+| `--overlay`, `--overlay-soft`, `--overlay-hover` | White at 70%, 55%, 85% | Black at 45%, 35%, 60% | Count chips and **Add deal** on pipeline columns |
+| `--slot`, `--slot-edge` | White at 50%, Midnight at 25% | Black at 35%, Sea Mist at 25% | Where a dragged card will land |
+| `--hairline` | Midnight at 12% | Sea Mist at 16% | Card hover ring, the active segment's shadow |
+| `--hover-band` | Midnight at 5% | Sea Mist at 6% | The bar chart's hover band |
+| `--rail-hover`, `--rail-active` | Sea Mist at 8%, Sea Green at 16% | the same | Rail links on hover and for the current section |
+| `--scrim` | Midnight at 28% | Black at 55% | Behind the form panel and dialogs |
+| `--shadow-lift`, `--shadow-panel`, `--shadow-tip` | Midnight at 20%, 22%, 16% | Black at 50%, 60%, 45% | Dragged card, form panel and dialogs, tooltips |
+| `--scrollbar` | Midnight at 22% | Sea Mist at 22% | Thin scrollbars on the dashboard |
+
+`tokens.css` also sets `color-scheme: light` or `dark`, so the browser's own controls match the mode.
 
 ### Stage, status and type colors
 
@@ -656,7 +704,7 @@ The brand skill is the source for all of this.
 | Qualified | Marigold, Midnight text | Marigold tint, `--secondary-text` |
 | Proposal | Coral, Midnight text | Coral tint, `--tertiary-text` |
 | Negotiation | Cerulean, white bold text | Cerulean tint, `--info-text` |
-| Won | Midnight, Sea Mist text | Midnight, Sea Mist text |
+| Won | `--won` with `--won-ink`: Midnight with Sea Mist text in light mode, Sea Mist with Midnight text in dark mode | The same |
 | Lost | `--lost`, Midnight text | `--lost`, Midnight text |
 
 A stage keeps its color everywhere. Other sets of three use the brand's trio:
@@ -689,7 +737,7 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 ### Shapes
 
 - Panels, the rail and the dashboard pane have a 16px radius, cards 10px, inputs and buttons 8px, and chips are fully round.
-- Panels are white on the page background with no outline. The revenue panel is the one Midnight panel. The only shadows are on a dragged card, the form panel and dialogs.
+- Panels are `--panel` on `--page` with no outline: white on `#F0F4F5` in light mode, black on `#04232E` in dark mode. In light mode the revenue panel is the one Midnight panel. In dark mode it's black like the rest. The only shadows are on a dragged card, the form panel and dialogs, and in dark mode they're black.
 - There are no gradient fills apart from the light fill under the revenue line. There are no borders on one edge of a panel, and no line across the top of the page.
 - Late cards are marked by the chip and the tint, never a colored edge.
 - Labels are in sentence case, not capitals.
@@ -697,11 +745,12 @@ Numbers are always in JetBrains Mono, so columns of figures line up. Instrument 
 
 ### Charts
 
-- **Line chart:** on the Midnight revenue panel, a smooth 3px Sea Green line with a 20% Sea Green fill below it. Grid lines are Sea Mist at 14% and axis text is Sea Mist. The current month's segment is dashed and labelled "so far", so an unfinished month doesn't look like a fall in sales. The best month has a Midnight dot ringed in Sea Green and a Sea Green pill above it with its value in Midnight. Other dots appear on hover only. It uses Recharts' `monotone` curve.
+- **Line chart:** on the revenue panel, a smooth 3px Sea Green line with a 20% Sea Green fill below it. Grid lines are `--feature-grid` (Sea Mist at 14%) and axis text is Sea Mist, in both modes. The current month's segment is dashed and labelled "so far", so an unfinished month doesn't look like a fall in sales. The best month has a dot in the panel's own color (`--feature`) ringed in Sea Green, and a Sea Green pill above it with its value in `--fill-ink`. Other dots appear on hover only. It uses Recharts' `monotone` curve.
 - **Bar chart:** won in Sea Green and lost in `--lost`, side by side per month, with 3px rounded tops and a Won and Lost key at the top right of the panel. The axis counts whole deals. The current month is lighter and labelled "so far".
 - **Pipeline band:** one 26px-tall bar split into the four open stages, sized by value with 2px gaps. Below it, a key for each stage in four columns: a color square and the stage name, the value in JetBrains Mono 16/500, and "8 deals, expected $31,000".
-- **Sales funnel:** one funnel shape, top-down from New to Won. Each stage is a centred 30px bar with 8px corners in its stage color, as wide as the value that reached it (at least 84px so its name fits), with the stage name inside in its ink. Between bars, a 30px connector tapers from the bar above to the bar below, filled in the lower stage's 16% tint (`#DCE5E8` for Won), so the bars read as one shape. On each connector sits a white pill with a pale outline, "78% reach Qualified", in JetBrains Mono 11px. The weakest step's pill has a Coral-text outline and text. To the right, in a column aligned right, each bar's value in JetBrains Mono 13/500 ink, and on each connector row the value that dropped out in muted ink, such as "−$650k", with ", weakest step" after it on the weakest one. Above the funnel, the win rate in JetBrains Mono 26/500 `--primary-text`, followed by "of the value that entered New was won". It's a small SVG component (`funnelGeometry.ts` works out the shapes), not Recharts, since `FunnelChart` can't draw the connectors and side labels this way. Hovering a bar shows its value and its share of New in the usual tooltip.
-- **All charts:** one value axis per chart, pale horizontal grid lines only, axis text in `--ink-muted` JetBrains Mono 12px, and a hover tooltip as a small white panel. Money on axes is shortened with its currency, such as `$40k` and `$1.2M`.
+- **Sales funnel:** one funnel shape, top-down from New to Won. Each stage is a centred 30px bar with 8px corners in its stage color, as wide as the value that reached it (at least 84px so its name fits), with the stage name inside in its ink. Between bars, a 30px connector tapers from the bar above to the bar below, filled in the lower stage's tint (`--tint-won` for Won), so the bars read as one shape. On each connector sits a `--panel` pill with a `--pill-edge` outline, "78% reach Qualified", in JetBrains Mono 11px. The weakest step's pill has a `--tertiary-text` outline and text. To the right, in a column aligned right, each bar's value in JetBrains Mono 13/500 ink, and on each connector row the value that dropped out in muted ink, such as "−$650k", with ", weakest step" after it on the weakest one. Above the funnel, the win rate in JetBrains Mono 26/500 `--primary-text`, followed by "of the value that entered New was won". It's a small SVG component (`funnelGeometry.ts` works out the shapes), not Recharts, since `FunnelChart` can't draw the connectors and side labels this way. Hovering a bar shows its value and its share of New in the usual tooltip.
+- **All charts:** one value axis per chart, pale horizontal grid lines only, axis text in `--ink-muted` JetBrains Mono 12px, and a hover tooltip as a small `--raised` panel, including on the revenue panel. Money on axes is shortened with its currency, such as `$40k` and `$1.2M`.
+- **Chart colors are tokens.** Recharts props and the funnel's SVG take `var(--token)`, never a hex value, so every chart follows the mode the moment it changes. In dark mode the bar chart, funnel and band sit on black panels with the same fills. The Won bar in the funnel is Sea Mist with Midnight text.
 
 ### Motion
 
@@ -711,6 +760,7 @@ Quick and quiet:
 - During a drag, cards slide apart over 150ms, and a dropped card settles over 150ms.
 - The form panel slides in over 200ms. Dialogs and messages fade in over 150ms.
 - The dashboard's right pane folds and opens over 200ms, and the charts resize with it.
+- Switching between light and dark mode is instant, with no fade.
 - Nothing else moves. Under reduced motion, all of it is instant.
 
 ### Words
@@ -719,7 +769,7 @@ Plain business English, short labels, sentence case and no exclamation marks.
 
 | Where | Text |
 |---|---|
-| Buttons | Add deal, Save deal, Delete deal, Log activity, Mark done, Hide follow-ups, Show follow-ups |
+| Buttons | Add deal, Save deal, Delete deal, Log activity, Mark done, Hide follow-ups, Show follow-ups, Dark mode |
 | Messages | Deal saved. Deal deleted. Marked as Won. Close date set to today, probability 100%. |
 | Field errors | Enter a name. Choose an organization. Enter a value of $0 or more. |
 | Failed save | Couldn't save the deal. Try again. |
@@ -739,6 +789,8 @@ Money always carries its currency: `$48,000`, and `$48,000.50` only when there a
 ## Design reference
 
 The look follows **mockup 4, Workbench plus** (`docs/mockups/4-workbench-plus.html`), with screenshots `4-workbench-plus-dashboard.png`, `4-workbench-plus-dashboard-collapsed.png` and `4-workbench-plus-pipeline.png`. Add `#pipeline` to the address for the board, and `?pane=closed` to open the dashboard with the pane folded. Mockups 1 to 3 in the same folder were earlier options and aren't followed.
+
+Dark mode has no mockup. It follows the brand skill's dark surfaces and [Color tokens](#color-tokens), and its reference is the screenshots in `docs/changes/dark-mode/`: the dashboard and the pipeline in dark mode, and in light mode from before and after the change, which match apart from the toggle.
 
 The figures in the mockups are examples, and the app's sample data follows M1 to M5. In the mockups the charts are SVGs that scale with the panel, so their text grows when the pane is folded. In the app, chart text stays at the sizes in [Type](#type) and only the plot widens.
 
@@ -813,12 +865,13 @@ ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so th
 - First start, and an emptied database staying empty after a restart
 - The security checks: a foreign host and a non-JSON body are refused
 
-**Frontend (Vitest):** money and date formatting, including dates near midnight; the greeting; search ignoring case and accents; `useToday` rolling over at midnight; the API client telling a backend error from a lost connection; the table's search, sort and paging; the deal form's stage behavior (F7); board totals against the shared cases; card moves and putting back one failed move; the funnel's shapes; the revenue axis steps; and the side pane's fold and memory.
+**Frontend (Vitest):** money and date formatting, including dates near midnight; the greeting; search ignoring case and accents; `useToday` rolling over at midnight; the API client telling a backend error from a lost connection; the table's search, sort and paging; the deal form's stage behavior (F7); board totals against the shared cases; card moves and putting back one failed move; the funnel's shapes; the revenue axis steps; the side pane's fold and memory; and the mode: light by default, the Dark mode button's name, icon and `aria-pressed`, the choice stored and read back, and anything unreadable or odd in `localStorage` falling back to light.
 
 **End to end (Playwright Test)**, with the installed Chrome:
 
 - Each worker starts its own backend and Vite, on ports from 8800 and 5200, with its own temporary database, and `reuseExistingServer` is off. Reusing a server could attach to a running copy of the app and change real data.
 - Every test fails on any console error or warning, and on any request to an address outside the computer. The second check proves C2.
+- The contrast check in `e2e/quality.spec.ts` covers everything it already checks, once in each mode.
 - Drags use `page.mouse` with several small moves, because dnd-kit needs to see the pointer travel. One test drags with the keyboard.
 - Tests reach the app at `127.0.0.1`, so a slow lookup of `localhost` on Windows can't stall them.
 - A stress run fills a database to the Q1 sizes and checks the timings. It runs last and alone. A smooth drag means 95% of frames under 50ms and none over 300ms. In CI (`CI` set), GitHub's runners draw without a graphics card at about half a real computer's speed, so the drag test only fails on a freeze, a frame over 500ms. The owner chose this on 24 Dec 2026 after a CI run measured 83ms and 250ms against 22ms and 150ms locally.
@@ -832,9 +885,10 @@ ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so th
 | Timelines, stage-change entries, follow-ups until done | A1 to A6, S4, H7 | `e2e/activities.spec.ts` |
 | Dashboard figures match the data and update | H1 to H10 | `e2e/dashboard.spec.ts` |
 | Errors, edge cases and working offline | N4 to N6, F10, F11, D1, P4, C2 | `e2e/failures.spec.ts` |
-| Keyboard, contrast, layout | N3, Q3, P9 | `e2e/quality.spec.ts` |
+| Keyboard, contrast, layout, in both modes | N3, Q3, P9 | `e2e/quality.spec.ts` |
+| Dark mode: the button on every section, charts, the form panel, dialogs and messages following it, remembered after a reload, no light flash on a dark reload | N7, N8 | `e2e/theme.spec.ts` |
 | Speed at the Q1 sizes | Q1 | `e2e/stress.spec.ts` |
 | Data stays on this computer | Security | `e2e/security.spec.ts`, `backend/tests/test_security.py` |
 | Sharp, on brand, stunning dashboard | Visual design, Design reference | Checked by eye against mockup 4 |
 
-**By hand:** passing tests is necessary, but it isn't enough. Before a change is called done, someone uses what it touches end to end in a real browser at 1440×900 and 1280×720, the way a salesperson would, with the console open and no errors in it, and compares each screen with mockup 4. A change to running or keeping data includes a restart, a reset and starting with the network off. The project owner has the final say.
+**By hand:** passing tests is necessary, but it isn't enough. Before a change is called done, someone uses what it touches end to end in a real browser at 1440×900 and 1280×720, in light mode and dark mode, the way a salesperson would, with the console open and no errors in it, and compares each screen with mockup 4. A change to running or keeping data includes a restart, a reset and starting with the network off. The project owner has the final say.
