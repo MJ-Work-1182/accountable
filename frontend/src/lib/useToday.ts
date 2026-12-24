@@ -11,10 +11,11 @@ export function useToday(): string {
   const [today, setToday] = useState(readToday);
 
   useEffect(() => {
-    const check = () => setToday((current) => {
-      const now = readToday();
-      return now === current ? current : now;
-    });
+    const check = () =>
+      setToday((current) => {
+        const now = readToday();
+        return now === current ? current : now;
+      });
     const timer = window.setInterval(check, 60_000);
     window.addEventListener("focus", check);
     document.addEventListener("visibilitychange", check);

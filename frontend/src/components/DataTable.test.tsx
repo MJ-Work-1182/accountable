@@ -10,7 +10,13 @@ type Row = { id: number; name: string; city: string | null; value: number | null
 const columns: TableColumn<Row>[] = [
   { id: "name", header: "Name", sortValue: (r) => r.name, cell: (r) => r.name },
   { id: "city", header: "City", sortValue: (r) => r.city, cell: (r) => r.city ?? "" },
-  { id: "value", header: "Value", sortValue: (r) => r.value, cell: (r) => (r.value === null ? "" : String(r.value)), align: "right" },
+  {
+    id: "value",
+    header: "Value",
+    sortValue: (r) => r.value,
+    cell: (r) => (r.value === null ? "" : String(r.value)),
+    align: "right",
+  },
 ];
 
 function Where() {
@@ -106,7 +112,12 @@ describe("DataTable", () => {
 
   it("shows 50 a page with the right count text", async () => {
     const user = userEvent.setup();
-    const many: Row[] = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, name: `Deal ${String(i + 1).padStart(3, "0")}`, city: null, value: i }));
+    const many: Row[] = Array.from({ length: 120 }, (_, i) => ({
+      id: i + 1,
+      name: `Deal ${String(i + 1).padStart(3, "0")}`,
+      city: null,
+      value: i,
+    }));
     renderTable(many);
     expect(bodyNames()).toHaveLength(50);
     expect(screen.getByText("1–50 of 120 deals")).toBeInTheDocument();

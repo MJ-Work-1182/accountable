@@ -49,7 +49,7 @@ def test_between_columns_to_the_middle(conn):
 
 
 def test_between_columns_to_the_top_and_the_bottom(conn):
-    new, proposal = board(conn, add_org(conn))
+    new, _proposal = board(conn, add_org(conn))
     move(conn, new[0], "proposal", 0)
     assert ids(conn, "proposal")[0] == new[0]
     move(conn, new[1], "proposal", 99)  # past the end means the bottom
@@ -92,7 +92,11 @@ def test_api_move_between_columns_reports_what_else_changed(client):
     body = response.json()
     assert response.status_code == 200
     assert body["changed"] == {"stage": "won", "probability": 100, "close_date": "2026-06-17"}
-    assert (body["deal"]["stage"], body["deal"]["probability"], body["deal"]["close_date"]) == ("won", 100, "2026-06-17")
+    assert (body["deal"]["stage"], body["deal"]["probability"], body["deal"]["close_date"]) == (
+        "won",
+        100,
+        "2026-06-17",
+    )
     assert body["columns"] == {"negotiation": [], "won": [deal["id"]]}
 
 

@@ -11,7 +11,17 @@ import type { Totals } from "./totals";
 
 export const columnId = (stage: Stage) => `column-${stage}`;
 
-export const Column = memo(function Column({ stage, deals, totals, today }: { stage: Stage; deals: DealRow[]; totals: Totals; today: string }) {
+export const Column = memo(function Column({
+  stage,
+  deals,
+  totals,
+  today,
+}: {
+  stage: Stage;
+  deals: DealRow[];
+  totals: Totals;
+  today: string;
+}) {
   const { openForm } = useForms();
   const { setNodeRef } = useDroppable({ id: columnId(stage) });
   const ids = useMemo(() => deals.map((d) => d.id), [deals]);
@@ -40,7 +50,12 @@ export const Column = memo(function Column({ stage, deals, totals, today }: { st
           )}
         </div>
       </header>
-      <button type="button" className={styles.addInColumn} onClick={() => openForm({ kind: "deal", defaults: { stage } })} aria-label={`Add deal in ${label}`}>
+      <button
+        type="button"
+        className={styles.addInColumn}
+        onClick={() => openForm({ kind: "deal", defaults: { stage } })}
+        aria-label={`Add deal in ${label}`}
+      >
         <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
         Add deal
       </button>

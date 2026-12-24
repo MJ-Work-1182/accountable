@@ -43,10 +43,7 @@ def months(conn: Connection, today: date) -> list[dict]:
     """Revenue won, deals won and deals lost for each of the last 12 months, oldest first."""
     start = window_start(today)
     current = month_key(today)
-    series = {
-        current - 11 + i: {"revenue": 0, "won": 0, "lost": 0}
-        for i in range(12)
-    }
+    series = {current - 11 + i: {"revenue": 0, "won": 0, "lost": 0} for i in range(12)}
     rows = conn.execute(
         select(deals.c.stage, deals.c.value_cents, deals.c.close_date).where(
             deals.c.stage.in_(rules.CLOSED_STAGES), deals.c.close_date >= start
@@ -74,7 +71,9 @@ def months(conn: Connection, today: date) -> list[dict]:
 
 
 def figures(conn: Connection, series: list[dict]) -> dict:
-    open_rows = conn.execute(select(deals.c.value_cents, deals.c.probability).where(deals.c.stage.in_(rules.OPEN_STAGES))).all()
+    open_rows = conn.execute(
+        select(deals.c.value_cents, deals.c.probability).where(deals.c.stage.in_(rules.OPEN_STAGES))
+    ).all()
     open_value = sum(r.value_cents for r in open_rows)
     expected = sum(rules.expected_cents(r.value_cents, r.probability) for r in open_rows)
     return {
@@ -92,12 +91,14 @@ def best_month(series: list[dict]) -> dict | None:
 
 def band(conn: Connection) -> list[dict]:
     """The value sitting in each open stage now."""
-    totals = {stage: {"stage": stage, "value": 0, "count": 0, "expected": 0} for stage in rules.OPEN_STAGES}
-    for row in conn.execute(select(deals.c.stage, deals.c.value_cents, deals.c.probability).where(deals.c.stage.in_(rules.OPEN_STAGES))):
+    totals = {stage: {"value": 0, "count": 0, "expected": 0} for stage in rules.OPEN_STAGES}
+    for row in conn.execute(
+        select(deals.c.stage, deals.c.value_cents, deals.c.probability).where(deals.c.stage.in_(rules.OPEN_STAGES))
+    ):
         totals[row.stage]["value"] += row.value_cents
         totals[row.stage]["count"] += 1
         totals[row.stage]["expected"] += rules.expected_cents(row.value_cents, row.probability)
-    return list(totals.values())
+    return [{"stage": stage, **sums} for stage, sums in totals.items()]
 
 
 def furthest_stage(history: list[str]) -> int | None:
@@ -119,11 +120,15 @@ def funnel(conn: Connection, today: date, zone: tzinfo) -> dict:
     start = utc_start_of(window_start(today), zone)
     created = {
         row.id: row.value_cents
-        for row in conn.execute(select(deals.c.id, deals.c.value_cents, deals.c.created_at).where(deals.c.created_at >= start))
+        for row in conn.execute(
+            select(deals.c.id, deals.c.value_cents, deals.c.created_at).where(deals.c.created_at >= start)
+        )
     }
     histories: dict[int, list[str]] = defaultdict(list)
     if created:
-        for row in conn.execute(select(stage_changes.c.deal_id, stage_changes.c.to_stage).where(stage_changes.c.deal_id.in_(list(created)))):
+        for row in conn.execute(
+            select(stage_changes.c.deal_id, stage_changes.c.to_stage).where(stage_changes.c.deal_id.in_(list(created)))
+        ):
             histories[row.deal_id].append(row.to_stage)
 
     values = [0] * len(FUNNEL_STAGES)

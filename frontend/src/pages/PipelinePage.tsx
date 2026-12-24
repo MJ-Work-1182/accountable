@@ -18,7 +18,10 @@ export function PipelinePage() {
   const today = useToday();
   const { openForm } = useForms();
   const usual = useMemo(
-    () => (meta.data ? (Object.fromEntries(meta.data.stages.map((s) => [s.key, s.probability])) as Record<Stage, number>) : null),
+    () =>
+      meta.data
+        ? (Object.fromEntries(meta.data.stages.map((s) => [s.key, s.probability])) as Record<Stage, number>)
+        : null,
     [meta.data],
   );
   const totals = pipeline.data ? boardTotals(pipeline.data.columns) : null;
@@ -31,14 +34,24 @@ export function PipelinePage() {
         {totals && (
           <>
             <span className={styles.total}>
-              Open pipeline<span className={styles.figure} data-testid="open-pipeline">{formatMoney(totals.valueCents)}</span>
+              Open pipeline
+              <span className={styles.figure} data-testid="open-pipeline">
+                {formatMoney(totals.valueCents)}
+              </span>
             </span>
             <span className={styles.total}>
-              Expected revenue<span className={styles.figure} data-testid="expected-revenue">{formatMoney(totals.expectedCents)}</span>
+              Expected revenue
+              <span className={styles.figure} data-testid="expected-revenue">
+                {formatMoney(totals.expectedCents)}
+              </span>
             </span>
           </>
         )}
-        <button type="button" className={`${ui.button} ${ui.primary} ${styles.add}`} onClick={() => openForm({ kind: "deal" })}>
+        <button
+          type="button"
+          className={`${ui.button} ${ui.primary} ${styles.add}`}
+          onClick={() => openForm({ kind: "deal" })}
+        >
           <Plus size={16} aria-hidden="true" />
           Add deal
         </button>

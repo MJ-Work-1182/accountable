@@ -34,14 +34,41 @@
 }
 
 /* Stages: small chips use the tint and the dark text color (spec, Stage colors). */
-.new { background: var(--tint-primary); color: var(--primary-text); }
-.qualified { background: var(--tint-secondary); color: var(--secondary-text); }
-.proposal { background: var(--tint-tertiary); color: var(--tertiary-text); }
-.negotiation { background: var(--tint-info); color: var(--info-text); }
-.won { background: var(--won); color: var(--won-ink); }
-.lost { background: var(--lost); color: var(--ink); }
+.new {
+  background: var(--tint-primary);
+  color: var(--primary-text);
+}
+.qualified {
+  background: var(--tint-secondary);
+  color: var(--secondary-text);
+}
+.proposal {
+  background: var(--tint-tertiary);
+  color: var(--tertiary-text);
+}
+.negotiation {
+  background: var(--tint-info);
+  color: var(--info-text);
+}
+.won {
+  background: var(--won);
+  color: var(--won-ink);
+}
+.lost {
+  background: var(--lost);
+  color: var(--ink);
+}
 
 /* Contact status uses the brand's trio. */
-.customer { background: var(--tint-primary); color: var(--primary-text); }
-.statusQualified { background: var(--tint-secondary); color: var(--secondary-text); }
-.lead { background: var(--tint-tertiary); color: var(--tertiary-text); }
+.customer {
+  background: var(--tint-primary);
+  color: var(--primary-text);
+}
+.statusQualified {
+  background: var(--tint-secondary);
+  color: var(--secondary-text);
+}
+.lead {
+  background: var(--tint-tertiary);
+  color: var(--tertiary-text);
+}

@@ -47,7 +47,9 @@ def test_monthly_series_with_zero_months_and_boundaries(conn):
     add_deal(conn, org, stage="won", value_cents=300, close_date=date(2026, 6, 1))
     add_deal(conn, org, stage="lost", value_cents=400, close_date=date(2026, 6, 17))
     series = dashboard.months(conn, TODAY)
-    assert [m["month"] for m in series] == [f"2025-{m:02d}" for m in range(7, 13)] + [f"2026-{m:02d}" for m in range(1, 7)]
+    assert [m["month"] for m in series] == [f"2025-{m:02d}" for m in range(7, 13)] + [
+        f"2026-{m:02d}" for m in range(1, 7)
+    ]
     assert [m["label"] for m in series][:2] == ["Jul", "Aug"]
     assert [m["revenue"] for m in series] == [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 200, 300]
     assert [m["lost"] for m in series][-1] == 1
@@ -108,7 +110,7 @@ def test_follow_ups_grouped_and_ordered(conn):
     org = add_org(conn)
     contact = add_contact(conn, organization_id=org)
     deal = add_deal(conn, org)
-    day = lambda n: TODAY + timedelta(days=n)  # noqa: E731
+    day = lambda n: TODAY + timedelta(days=n)
     add_activity(conn, contact_id=contact, description="Overdue newer", follow_up_date=day(-1))
     add_activity(conn, deal_id=deal, description="Overdue oldest", follow_up_date=day(-9))
     add_activity(conn, contact_id=contact, description="Today", follow_up_date=day(0))

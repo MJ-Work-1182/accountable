@@ -15,7 +15,11 @@ export function StageChip({ stage }: { stage: Stage }) {
   return <Chip tone={stage}>{STAGE_LABELS[stage]}</Chip>;
 }
 
-const STATUS_TONES: Record<Status, keyof typeof styles> = { lead: "lead", qualified: "statusQualified", customer: "customer" };
+const STATUS_TONES: Record<Status, keyof typeof styles> = {
+  lead: "lead",
+  qualified: "statusQualified",
+  customer: "customer",
+};
 
 export function StatusChip({ status }: { status: Status }) {
   return <Chip tone={STATUS_TONES[status]}>{STATUS_LABELS[status]}</Chip>;

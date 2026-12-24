@@ -1,10 +1,8 @@
-from datetime import date
-
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import Connection, Engine, func, select
+from fastapi import APIRouter, HTTPException
+from sqlalchemy import Connection, func, select
 
 from accountable import db, rules
-from accountable.deps import get_engine, get_today
+from accountable.deps import AppEngine, Today
 from accountable.schemas.common import not_found
 from accountable.schemas.organizations import (
     Organization,
@@ -70,13 +68,13 @@ def blocked_message(name: str, deal_count: int) -> str:
 
 
 @router.get("", response_model=list[OrganizationRow])
-def list_organizations(engine: Engine = Depends(get_engine)):
+def list_organizations(engine: AppEngine):
     with db.read(engine) as conn:
         return _rows(conn)
 
 
 @router.get("/industries", response_model=list[str])
-def industries(engine: Engine = Depends(get_engine)):
+def industries(engine: AppEngine):
     """Industries already in use, for the suggestions (F8)."""
     with db.read(engine) as conn:
         rows = conn.execute(select(organizations.c.industry).where(organizations.c.industry.is_not(None)).distinct())
@@ -84,14 +82,14 @@ def industries(engine: Engine = Depends(get_engine)):
 
 
 @router.post("", response_model=OrganizationRow, status_code=201)
-def create_organization(body: OrganizationCreate, engine: Engine = Depends(get_engine)):
+def create_organization(body: OrganizationCreate, engine: AppEngine):
     with db.write(engine) as conn:
-        new_id = conn.execute(organizations.insert().values(**body.model_dump())).inserted_primary_key[0]
+        new_id = db.insert_one(conn, organizations.insert().values(**body.model_dump()))
         return _rows(conn, new_id)[0]
 
 
 @router.get("/{organization_id}", response_model=Organization)
-def get_organization(organization_id: int, engine: Engine = Depends(get_engine), today: date = Depends(get_today)):
+def get_organization(organization_id: int, engine: AppEngine, today: Today):
     with db.read(engine) as conn:
         rows = _rows(conn, organization_id)
         if not rows:
@@ -124,7 +122,7 @@ def get_organization(organization_id: int, engine: Engine = Depends(get_engine),
 
 
 @router.patch("/{organization_id}", response_model=OrganizationRow)
-def update_organization(organization_id: int, body: OrganizationUpdate, engine: Engine = Depends(get_engine)):
+def update_organization(organization_id: int, body: OrganizationUpdate, engine: AppEngine):
     with db.write(engine) as conn:
         _get_name(conn, organization_id)
         values = body.model_dump(exclude_unset=True)
@@ -134,7 +132,7 @@ def update_organization(organization_id: int, body: OrganizationUpdate, engine: 
 
 
 @router.get("/{organization_id}/delete-preview", response_model=OrganizationDeletePreview)
-def delete_preview(organization_id: int, engine: Engine = Depends(get_engine)):
+def delete_preview(organization_id: int, engine: AppEngine):
     with db.read(engine) as conn:
         name = _get_name(conn, organization_id)
         deal_count = _deal_count(conn, organization_id)
@@ -158,7 +156,7 @@ def delete_preview(organization_id: int, engine: Engine = Depends(get_engine)):
 
 
 @router.delete("/{organization_id}", status_code=204)
-def delete_organization(organization_id: int, engine: Engine = Depends(get_engine)):
+def delete_organization(organization_id: int, engine: AppEngine):
     with db.write(engine) as conn:
         name = _get_name(conn, organization_id)
         # Checked first, so the message is plain. The RESTRICT key is the backstop.

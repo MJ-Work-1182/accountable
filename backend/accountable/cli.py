@@ -27,7 +27,12 @@ def counts() -> dict[str, int]:
         with db.read(engine) as conn:
             result = {
                 name: conn.execute(select(func.count()).select_from(table)).scalar_one()
-                for name, table in [("organizations", organizations), ("contacts", contacts), ("deals", deals), ("activities", activities)]
+                for name, table in [
+                    ("organizations", organizations),
+                    ("contacts", contacts),
+                    ("deals", deals),
+                    ("activities", activities),
+                ]
             }
     finally:
         engine.dispose()

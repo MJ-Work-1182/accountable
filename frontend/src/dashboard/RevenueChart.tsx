@@ -31,10 +31,29 @@ export function monthSpan(months: Month[]): string {
   if (months.length === 0) return "";
   const first = months[0];
   const last = months[months.length - 1];
-  return first.year === last.year ? `${first.label} to ${last.label} ${last.year}` : `${first.label} ${first.year} to ${last.label} ${last.year}`;
+  return first.year === last.year
+    ? `${first.label} to ${last.label} ${last.year}`
+    : `${first.label} ${first.year} to ${last.label} ${last.year}`;
 }
 
-type Row = { month: string; label: string; year: number; revenue: number; solid: number | null; dashed: number | null; current: boolean };
+/** The chart in words, for screen readers (Q3). */
+function revenueSummary(months: Month[], best: Dashboard["best_month"]): string {
+  const span = `Revenue won by month, ${monthSpan(months)}`;
+  if (months.every((m) => m.revenue === 0)) return `${span}: nothing won yet.`;
+  const each = months.map((m) => `${m.label} ${formatMoney(cents(m.revenue))}${m.current ? " so far" : ""}`);
+  const bestMonth = best ? ` Best month ${best.label} ${formatMoney(cents(best.revenue))}.` : "";
+  return `${span}: ${each.join(", ")}.${bestMonth}`;
+}
+
+type Row = {
+  month: string;
+  label: string;
+  year: number;
+  revenue: number;
+  solid: number | null;
+  dashed: number | null;
+  current: boolean;
+};
 
 /** H3: revenue won per month on the Midnight panel. The unfinished month is dashed and marked "so far". */
 export function RevenueChart({ months, best }: { months: Month[]; best: Dashboard["best_month"] }) {
@@ -62,11 +81,7 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
   const current = hasCurrent ? months[last] : null;
   const bestRow = best ? rows.find((r) => r.month === best.month) : undefined;
 
-  const summary = empty
-    ? `Revenue won by month, ${monthSpan(months)}: nothing won yet.`
-    : `Revenue won by month, ${monthSpan(months)}: ${rows
-        .map((r) => `${r.label} ${formatMoney(cents(r.revenue))}${r.current ? " so far" : ""}`)
-        .join(", ")}.${best ? ` Best month ${best.label} ${formatMoney(cents(best.revenue))}.` : ""}`;
+  const summary = revenueSummary(months, best);
 
   return (
     <section className={styles.revenue} aria-label="Revenue won by month">
@@ -78,7 +93,8 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
         This month so far <span className={styles.m}>{formatMoney(cents(current?.revenue ?? 0))}</span>
         {best && (
           <>
-            &nbsp;&nbsp;·&nbsp;&nbsp;Best month {monthName(best.month)} <span className={styles.m}>{formatMoney(cents(best.revenue))}</span>
+            &nbsp;&nbsp;·&nbsp;&nbsp;Best month {monthName(best.month)}{" "}
+            <span className={styles.m}>{formatMoney(cents(best.revenue))}</span>
           </>
         )}
       </div>
@@ -87,7 +103,13 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
           <p className={styles.darkEmpty}>Revenue will show here once you've won a deal.</p>
         ) : (
           width > 0 && (
-            <ComposedChart width={width} height={HEIGHT} data={rows} margin={{ top: 34, right: 0, bottom: 0, left: 0 }} accessibilityLayer={false}>
+            <ComposedChart
+              width={width}
+              height={HEIGHT}
+              data={rows}
+              margin={{ top: 34, right: 0, bottom: 0, left: 0 }}
+              accessibilityLayer={false}
+            >
               <CartesianGrid vertical={false} horizontalValues={axis.ticks} stroke="rgba(205,216,219,.14)" />
               <XAxis
                 dataKey="month"
@@ -157,14 +179,23 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
                   fill={MIDNIGHT}
                   stroke={SEA}
                   strokeWidth={2}
-                  label={{ value: "so far", position: "bottom", offset: 10, fill: MIST, fontSize: 11, fontFamily: "var(--mono)" }}
+                  label={{
+                    value: "so far",
+                    position: "bottom",
+                    offset: 10,
+                    fill: MIST,
+                    fontSize: 11,
+                    fontFamily: "var(--mono)",
+                  }}
                 />
               )}
               {bestRow && best && best.revenue > 0 && (
                 <ReferenceDot
                   x={bestRow.month}
                   y={bestRow.revenue}
-                  shape={(props: { cx?: number; cy?: number }) => <BestMonthMark cx={props.cx ?? 0} cy={props.cy ?? 0} text={formatMoney(cents(best.revenue))} />}
+                  shape={(props: { cx?: number; cy?: number }) => (
+                    <BestMonthMark cx={props.cx ?? 0} cy={props.cy ?? 0} text={formatMoney(cents(best.revenue))} />
+                  )}
                 />
               )}
             </ComposedChart>
@@ -181,14 +212,35 @@ function BestMonthMark({ cx, cy, text }: { cx: number; cy: number; text: string 
     <g>
       <circle cx={cx} cy={cy} r={5} fill={MIDNIGHT} stroke={SEA} strokeWidth={2.5} />
       <rect x={cx - width / 2} y={cy - 32} width={width} height={22} rx={11} fill={SEA} />
-      <text x={cx} y={cy - 17} textAnchor="middle" fill={MIDNIGHT} fontFamily="var(--mono)" fontSize={11} fontWeight={500}>
+      <text
+        x={cx}
+        y={cy - 17}
+        textAnchor="middle"
+        fill={MIDNIGHT}
+        fontFamily="var(--mono)"
+        fontSize={11}
+        fontWeight={500}
+      >
         {text}
       </text>
     </g>
   );
 }
 
-const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 function monthName(month: string): string {
   return MONTH_NAMES[Number(month.slice(5, 7)) - 1] ?? month;

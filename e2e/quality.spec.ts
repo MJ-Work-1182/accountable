@@ -13,7 +13,7 @@ test.beforeAll(async ({ servers }) => {
 async function settle(page: Page, path: string) {
   await open(page, path);
   if (path === "/") await expect(page.getByRole("region", { name: "Headline figures" })).toBeVisible();
-  else if (path === "/pipeline") await expect(page.locator("li[data-deal-id]").first()).toBeVisible();
+  else if (path === "/pipeline") await expect(page.locator("[data-deal-id]").first()).toBeVisible();
   else await expect(page.locator("tbody tr").first()).toBeVisible();
   await page.waitForTimeout(700); // charts finish drawing in
 }
@@ -149,11 +149,11 @@ test.describe("with reduced motion", () => {
     await page.getByRole("button", { name: "Show follow-ups" }).click();
 
     await settle(page, "/pipeline");
-    const card = page.locator("li[data-deal-id]").first();
+    const card = page.locator("[data-deal-id]").first();
     await card.focus();
     await page.keyboard.press("Space");
     await page.keyboard.press("ArrowDown");
-    const duration = await page.locator("li[data-deal-id]").nth(1).evaluate((el) => getComputedStyle(el).transitionDuration);
+    const duration = await page.locator("[data-deal-id]").nth(1).evaluate((el) => getComputedStyle(el).transitionDuration);
     expect(duration.split(",").every((d) => parseFloat(d) === 0)).toBe(true);
     await page.keyboard.press("Escape");
   });

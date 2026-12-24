@@ -82,7 +82,13 @@ function ContactView({ contact }: { contact: Contact }) {
               <dt>Job title</dt>
               <dd>{contact.job_title ?? <span className={ui.muted}>None</span>}</dd>
               <dt>Email</dt>
-              <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : <span className={ui.muted}>None</span>}</dd>
+              <dd>
+                {contact.email ? (
+                  <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                ) : (
+                  <span className={ui.muted}>None</span>
+                )}
+              </dd>
               <dt>Phone</dt>
               <dd className="mono">{contact.phone ?? <span className={ui.muted}>None</span>}</dd>
             </dl>
@@ -94,7 +100,12 @@ function ContactView({ contact }: { contact: Contact }) {
                 <button
                   type="button"
                   className={`${ui.button} ${ui.small}`}
-                  onClick={() => openForm({ kind: "deal", defaults: { organization_id: contact.organization_id!, main_contact_id: contact.id } })}
+                  onClick={() =>
+                    openForm({
+                      kind: "deal",
+                      defaults: { organization_id: contact.organization_id!, main_contact_id: contact.id },
+                    })
+                  }
                 >
                   <Plus size={14} aria-hidden="true" />
                   Add deal

@@ -12,6 +12,14 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-## Testing
+## Checks
 
-Run `npm test` before you call any work finished, and fix failures until it passes. It runs the type checks, the backend unit tests (pytest), the frontend unit tests (Vitest) and every end-to-end test (Playwright, including the stress run). Every step runs even if an earlier one fails, and it exits non-zero if any test fails. Never mark work done while it fails, and never skip or weaken a test to make it pass.
+Run `npm run check` before you call any work finished, and fix what it finds until it passes. It runs:
+
+- Prettier and ESLint for the frontend, and ruff format and ruff check for the backend, with a maximum complexity of 15 per function
+- a gitleaks scan for secrets across the history and the working copy, skipping what git ignores, such as `.env`
+- `npm test`: tsc and ty type checks, the backend (pytest) and frontend (Vitest) unit tests with at least 80% coverage, and every end-to-end test (Playwright, including the stress run)
+
+`npm run check:quick` runs the same without the end-to-end tests, for a faster loop while working. `npm run format` fixes the formatting. Every step runs even if an earlier one fails, and it exits non-zero if any fails.
+
+Never mark work done while `npm run check` fails. Never skip or weaken a test, a lint rule or the coverage minimum to make it pass, and never add `eslint-disable`, `noqa` or type-ignore comments. If a rule doesn't suit, ask the owner.

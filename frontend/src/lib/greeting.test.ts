@@ -20,7 +20,11 @@ describe("summary", () => {
 
   it("names overdue follow-ups and late deals", () => {
     expect(summaryText(6, 4)).toBe("6 follow-ups overdue and 4 deals running late.");
-    expect(summaryParts(6, 4).filter((p) => p.alert).map((p) => p.text)).toEqual(["6 follow-ups overdue", "4 deals running late."]);
+    expect(
+      summaryParts(6, 4)
+        .filter((p) => p.alert)
+        .map((p) => p.text),
+    ).toEqual(["6 follow-ups overdue", "4 deals running late."]);
   });
 
   it("uses the singular and leaves out a zero", () => {

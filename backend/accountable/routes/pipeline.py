@@ -1,10 +1,10 @@
-from datetime import date, datetime
+from datetime import date
 
-from fastapi import APIRouter, Depends
-from sqlalchemy import Engine, select
+from fastapi import APIRouter
+from sqlalchemy import select
 
 from accountable import db, rules
-from accountable.deps import get_engine, get_now, get_today
+from accountable.deps import AppEngine, Now, Today
 from accountable.routes.deals import deal_rows, one_deal
 from accountable.schemas.common import not_found
 from accountable.schemas.deals import DealMove, MoveResult, Pipeline
@@ -14,7 +14,7 @@ router = APIRouter(tags=["pipeline"])
 
 
 @router.get("/pipeline", response_model=Pipeline)
-def pipeline(engine: Engine = Depends(get_engine), today: date = Depends(get_today)):
+def pipeline(engine: AppEngine, today: Today):
     """Every deal grouped by stage, in position order."""
     with db.read(engine) as conn:
         columns: dict[str, list[dict]] = {stage: [] for stage in rules.STAGES}
@@ -27,9 +27,9 @@ def pipeline(engine: Engine = Depends(get_engine), today: date = Depends(get_tod
 def move_deal(
     deal_id: int,
     body: DealMove,
-    engine: Engine = Depends(get_engine),
-    today: date = Depends(get_today),
-    now: datetime = Depends(get_now),
+    engine: AppEngine,
+    today: Today,
+    now: Now,
 ):
     """A drop on the board. Returns the deal, what else changed (P8) and both columns' new order."""
     with db.write(engine) as conn:

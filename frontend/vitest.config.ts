@@ -11,5 +11,12 @@ export default defineConfig({
     allowOnly: false,
     passWithNoTests: false,
     css: { modules: { classNameStrategy: "non-scoped" } },
+    // Measured only with --coverage, which npm test and npm run check pass.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**"],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 });

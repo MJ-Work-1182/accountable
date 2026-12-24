@@ -109,7 +109,7 @@ test("a delete preview that can't load won't delete (D1)", async ({ page }) => {
 test("a failed move puts the card back and says so (P4)", async ({ page }) => {
   await open(page, "/pipeline");
   await failing(page, "**/api/deals/*/move", "POST");
-  const card = page.getByRole("region", { name: "New", exact: true }).locator("li[data-deal-id]").first();
+  const card = page.getByRole("region", { name: "New", exact: true }).locator("[data-deal-id]").first();
   const name = (await card.locator("div").first().locator("span").first().textContent())!;
   const newValue = await page.getByTestId("new-value").textContent();
 
@@ -119,7 +119,7 @@ test("a failed move puts the card back and says so (P4)", async ({ page }) => {
   await page.keyboard.press("Space");
 
   await expect(page.getByText(`Couldn't move ${name}, so it's back where it was.`)).toBeVisible();
-  await expect(page.getByRole("region", { name: "New", exact: true }).locator("li[data-deal-id]").first()).toContainText(name);
+  await expect(page.getByRole("region", { name: "New", exact: true }).locator("[data-deal-id]").first()).toContainText(name);
   await expect(page.getByRole("region", { name: "Qualified", exact: true })).not.toContainText(name);
   await expect(page.getByTestId("new-value")).toHaveText(newValue!);
 });
@@ -127,9 +127,9 @@ test("a failed move puts the card back and says so (P4)", async ({ page }) => {
 test("a failed move puts back only its own card, not another move still being saved (P4)", async ({ page }) => {
   await open(page, "/pipeline");
   const column = (name: string) => page.getByRole("region", { name, exact: true });
-  const cardIn = (name: string, id: string) => column(name).locator(`li[data-deal-id="${id}"]`);
+  const cardIn = (name: string, id: string) => column(name).locator(`[data-deal-id="${id}"]`);
   const moveRight = async (id: string) => {
-    await page.locator(`li[data-deal-id="${id}"]`).focus();
+    await page.locator(`[data-deal-id="${id}"]`).focus();
     await page.keyboard.press("Space");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Space");
@@ -146,12 +146,12 @@ test("a failed move puts back only its own card, not another move still being sa
     await route.fulfill(serverError);
   });
 
-  const a = (await column("New").locator("li[data-deal-id]").first().getAttribute("data-deal-id"))!;
-  const aName = (await column("New").locator("li[data-deal-id]").first().locator("div").first().locator("span").first().textContent())!;
+  const a = (await column("New").locator("[data-deal-id]").first().getAttribute("data-deal-id"))!;
+  const aName = (await column("New").locator("[data-deal-id]").first().locator("div").first().locator("span").first().textContent())!;
   await moveRight(a);
   await expect(cardIn("Qualified", a)).toHaveCount(1);
 
-  const b = (await column("Proposal").locator("li[data-deal-id]").first().getAttribute("data-deal-id"))!;
+  const b = (await column("Proposal").locator("[data-deal-id]").first().getAttribute("data-deal-id"))!;
   const saved = page.waitForResponse((r) => r.url().endsWith(`/api/deals/${b}/move`) && r.status() === 200);
   await moveRight(b);
   await expect(cardIn("Negotiation", b)).toHaveCount(1);
@@ -189,13 +189,13 @@ test("losing the internet doesn't stop the app, because the backend is on this c
   // A move on the board is still saved.
   await page.locator('nav a[href="/pipeline"]').click();
   const column = (name: string) => page.getByRole("region", { name, exact: true });
-  const id = (await column("New").locator("li[data-deal-id]").first().getAttribute("data-deal-id"))!;
+  const id = (await column("New").locator("[data-deal-id]").first().getAttribute("data-deal-id"))!;
   const saved = page.waitForResponse((r) => r.url().endsWith(`/api/deals/${id}/move`) && r.status() === 200);
-  await page.locator(`li[data-deal-id="${id}"]`).focus();
+  await page.locator(`[data-deal-id="${id}"]`).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Space");
   await saved;
   await page.reload();
-  await expect(column("Qualified").locator(`li[data-deal-id="${id}"]`)).toHaveCount(1);
+  await expect(column("Qualified").locator(`[data-deal-id="${id}"]`)).toHaveCount(1);
 });

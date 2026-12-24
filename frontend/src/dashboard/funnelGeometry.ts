@@ -7,7 +7,15 @@ export const BAR_HEIGHT = 30;
 export const GAP = 30;
 export const MIN_BAR = 84;
 
-export type FunnelBar = { stage: Stage; label: string; value: string; share: number | null; x: number; y: number; width: number };
+export type FunnelBar = {
+  stage: Stage;
+  label: string;
+  value: string;
+  share: number | null;
+  x: number;
+  y: number;
+  width: number;
+};
 export type FunnelConnector = {
   /** Lower stage, whose tint fills the connector. */
   stage: Stage;
@@ -49,7 +57,10 @@ export function funnelGeometry(funnel: FunnelData, width: number): FunnelShape {
     const above = widths[i] / 2;
     const below = widths[i + 1] / 2;
     const weak = funnel.weakest === i;
-    const text = step.share === null ? `– reach ${STAGE_LABELS[step.to_stage]}` : `${step.share}% reach ${STAGE_LABELS[step.to_stage]}`;
+    const text =
+      step.share === null
+        ? `– reach ${STAGE_LABELS[step.to_stage]}`
+        : `${step.share}% reach ${STAGE_LABELS[step.to_stage]}`;
     return {
       stage: step.to_stage,
       points: [

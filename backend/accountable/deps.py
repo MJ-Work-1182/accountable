@@ -6,8 +6,9 @@ come from each user.
 
 from collections.abc import Iterator
 from datetime import date, datetime, timedelta, tzinfo
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import Connection, Engine
 
 from accountable import db
@@ -57,3 +58,10 @@ def get_engine(request: Request) -> Engine:
 def reading(request: Request) -> Iterator[Connection]:
     with db.read(get_engine(request)) as conn:
         yield conn
+
+
+# Route parameters typed with these get their value from the matching dependency above.
+AppEngine = Annotated[Engine, Depends(get_engine)]
+Today = Annotated[date, Depends(get_today)]
+Now = Annotated[datetime, Depends(get_now)]
+Zone = Annotated[tzinfo, Depends(get_zone)]

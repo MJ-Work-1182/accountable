@@ -1,6 +1,6 @@
 // TanStack Query hooks per record. After any write, everything is refetched: with one
 // user and this little data, that's simple and hard to get wrong.
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import type {
   Contact,
@@ -19,10 +19,16 @@ import { RECORD_PATHS } from "./types";
 
 export const useMeta = () => useQuery({ queryKey: ["meta"], queryFn: () => api<Meta>("/meta"), staleTime: Infinity });
 
-export const useOrganizations = () => useQuery({ queryKey: ["organizations"], queryFn: () => api<OrganizationRow[]>("/organizations") });
+export const useOrganizations = () =>
+  useQuery({ queryKey: ["organizations"], queryFn: () => api<OrganizationRow[]>("/organizations") });
 export const useOrganization = (id: number | undefined) =>
-  useQuery({ queryKey: ["organization", id], queryFn: () => api<Organization>(`/organizations/${id}`), enabled: id !== undefined });
-export const useIndustries = () => useQuery({ queryKey: ["industries"], queryFn: () => api<string[]>("/organizations/industries") });
+  useQuery({
+    queryKey: ["organization", id],
+    queryFn: () => api<Organization>(`/organizations/${id}`),
+    enabled: id !== undefined,
+  });
+export const useIndustries = () =>
+  useQuery({ queryKey: ["industries"], queryFn: () => api<string[]>("/organizations/industries") });
 
 export const useContacts = () => useQuery({ queryKey: ["contacts"], queryFn: () => api<ContactRow[]>("/contacts") });
 export const useContact = (id: number | undefined) =>
@@ -59,7 +65,11 @@ export const useTimeline = (kind: "contact" | "deal", id: number, limit: number)
 
 /** The dashboard refetches when the day changes, because `today` is in its key. */
 export const useDashboard = (today: string) =>
-  useQuery({ queryKey: ["dashboard", today], queryFn: () => api<Dashboard>("/dashboard"), placeholderData: (previous) => previous });
+  useQuery({
+    queryKey: ["dashboard", today],
+    queryFn: () => api<Dashboard>("/dashboard"),
+    placeholderData: (previous) => previous,
+  });
 
 export const useDeletePreview = (kind: RecordKind, id: number | null) =>
   useQuery({
@@ -82,14 +92,5 @@ export function invalidateAfter(queryClient: QueryClient, deleted?: { kind: stri
       const about = key[0] === "timeline" || key[0] === "delete-preview" ? [key[1], key[2]] : [key[0], key[1]];
       return !(about[0] === deleted.kind && about[1] === deleted.id);
     },
-  });
-}
-
-/** A write that refetches everything once it's done. */
-export function useWrite<TArgs, TResult>(write: (args: TArgs) => Promise<TResult>) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: write,
-    onSettled: () => invalidateAfter(queryClient),
   });
 }

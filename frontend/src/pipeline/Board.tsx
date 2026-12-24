@@ -30,7 +30,8 @@ const COLUMN_PREFIX = "column-";
 
 /** The column a drop target belongs to: a column itself, or the column of the card under the pointer. */
 function stageOf(board: BoardData, overId: UniqueIdentifier): Stage | null {
-  if (typeof overId === "string" && overId.startsWith(COLUMN_PREFIX)) return overId.slice(COLUMN_PREFIX.length) as Stage;
+  if (typeof overId === "string" && overId.startsWith(COLUMN_PREFIX))
+    return overId.slice(COLUMN_PREFIX.length) as Stage;
   return findDeal(board, Number(overId))?.stage ?? null;
 }
 
@@ -46,7 +47,8 @@ export function dropPlace(board: BoardData, id: number, overId: UniqueIdentifier
   return { stage, index: overIndex === -1 ? from.index : overIndex };
 }
 
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 export function Board({ board, usual, today }: { board: BoardData; usual: Record<Stage, number>; today: string }) {
   const queryClient = useQueryClient();
@@ -74,7 +76,14 @@ export function Board({ board, usual, today }: { board: BoardData; usual: Record
 
   const shown = dragging ?? board;
   // Figures come from the saved board, so they change when a card lands, not while it hovers (P4).
-  const totals = useMemo(() => Object.fromEntries(STAGES.map((s) => [s, columnTotals(board[s])])) as Record<Stage, ReturnType<typeof columnTotals>>, [board]);
+  const totals = useMemo(
+    () =>
+      Object.fromEntries(STAGES.map((s) => [s, columnTotals(board[s])])) as Record<
+        Stage,
+        ReturnType<typeof columnTotals>
+      >,
+    [board],
+  );
 
   function carry(next: BoardData) {
     dragRef.current = next;
@@ -126,12 +135,16 @@ export function Board({ board, usual, today }: { board: BoardData; usual: Record
   async function save(id: number, to: Place, original: Place & { deal: DealRow }) {
     try {
       const result = await move.mutateAsync({ id, to });
-      queryClient.setQueryData<Pipeline>(["pipeline"], (old) => (old ? { columns: applyMoveResult(old.columns, result) } : old));
+      queryClient.setQueryData<Pipeline>(["pipeline"], (old) =>
+        old ? { columns: applyMoveResult(old.columns, result) } : old,
+      );
       const message = closedMessage(result.changed, today);
       if (message) toast.success(message);
     } catch {
       // Only this card goes back. Another move still being saved stays where it was dropped.
-      queryClient.setQueryData<Pipeline>(["pipeline"], (old) => (old ? { columns: undoMove(old.columns, original) } : old));
+      queryClient.setQueryData<Pipeline>(["pipeline"], (old) =>
+        old ? { columns: undoMove(old.columns, original) } : old,
+      );
       toast.error(`Couldn't move ${original.deal.name}, so it's back where it was.`);
       refetchBoard.current = true;
     }
@@ -165,12 +178,16 @@ export function Board({ board, usual, today }: { board: BoardData; usual: Record
       const current = dragRef.current ?? board;
       const name = findDeal(current, Number(active.id))?.deal.name;
       if (!name) return undefined;
-      return over ? `${name} dropped in ${placeText(current, Number(active.id), over.id)}.` : `${name} is back where it was.`;
+      return over
+        ? `${name} dropped in ${placeText(current, Number(active.id), over.id)}.`
+        : `${name} is back where it was.`;
     },
     onDragCancel: ({ active }) => {
       const start = startRef.current ?? board;
       const name = findDeal(start, Number(active.id))?.deal.name;
-      return name ? `Moving ${name} was cancelled. It's back in ${placeText(start, Number(active.id), null)}.` : undefined;
+      return name
+        ? `Moving ${name} was cancelled. It's back in ${placeText(start, Number(active.id), null)}.`
+        : undefined;
     },
   };
 

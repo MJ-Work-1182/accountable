@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, ApiError, ConnectionLost, useConnectionLost } from "./api";
 
 function reply(status: number, body: string, contentType: string) {
-  vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status, headers: { "content-type": contentType } })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response(body, { status, headers: { "content-type": contentType } })),
+  );
 }
 
 async function failure(): Promise<unknown> {
@@ -40,7 +43,10 @@ describe("api", () => {
   });
 
   it("reads a request that can't be sent at all as a lost connection (N5)", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))),
+    );
     expect(await act(failure)).toBeInstanceOf(ConnectionLost);
     reply(200, "{}", "application/json");
     await act(() => api("/meta"));

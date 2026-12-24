@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer
 
-MAX_DOLLARS = Decimal("10000000000")
+MAX_DOLLARS = Decimal(10000000000)
 
 
 class Model(BaseModel):
@@ -93,9 +93,10 @@ def not_null(message: str):
 def _optional_text(value: Any) -> str | None:
     if value is None:
         return None
-    if not isinstance(value, str):
-        raise ValueError("Enter text.")
-    return value.strip() or None
+    if isinstance(value, str):
+        return value.strip() or None
+    # A ValueError, not a TypeError, so pydantic turns it into a field message rather than a 500.
+    raise ValueError("Enter text.")
 
 
 OptionalText = Annotated[str | None, BeforeValidator(_optional_text)]

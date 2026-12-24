@@ -80,9 +80,7 @@ deals = Table(
     Column("position", Integer, nullable=False, default=0),
     _created(),
     _updated(),
-    CheckConstraint(
-        "stage IN ('new', 'qualified', 'proposal', 'negotiation', 'won', 'lost')", name="deal_stage"
-    ),
+    CheckConstraint("stage IN ('new', 'qualified', 'proposal', 'negotiation', 'won', 'lost')", name="deal_stage"),
     CheckConstraint("value_cents >= 0", name="deal_value"),
     CheckConstraint("probability BETWEEN 0 AND 100", name="deal_probability"),
     Index("ix_deals_stage_position", "stage", "position"),

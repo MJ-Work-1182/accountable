@@ -26,7 +26,10 @@ function useReconnect() {
   useEffect(() => {
     if (!lost) return;
     const timer = window.setInterval(() => {
-      api("/meta").then(() => queryClient.invalidateQueries(), () => {});
+      api("/meta").then(
+        () => queryClient.invalidateQueries(),
+        () => {},
+      );
     }, 3000);
     return () => window.clearInterval(timer);
   }, [lost, queryClient]);

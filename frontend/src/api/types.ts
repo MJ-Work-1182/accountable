@@ -133,7 +133,15 @@ export type FollowUp = {
   contact: Linked | null;
 };
 
-export type Month = { month: string; label: string; year: number; current: boolean; revenue: number; won: number; lost: number };
+export type Month = {
+  month: string;
+  label: string;
+  year: number;
+  current: boolean;
+  revenue: number;
+  won: number;
+  lost: number;
+};
 
 export type FunnelData = {
   stages: { stage: Stage; value: number; count: number }[];
@@ -160,4 +168,8 @@ export type Dashboard = {
 };
 
 export type RecordKind = "organization" | "contact" | "deal";
-export const RECORD_PATHS: Record<RecordKind, string> = { organization: "organizations", contact: "contacts", deal: "deals" };
+export const RECORD_PATHS: Record<RecordKind, string> = {
+  organization: "organizations",
+  contact: "contacts",
+  deal: "deals",
+};

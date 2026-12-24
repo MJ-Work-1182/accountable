@@ -66,7 +66,11 @@ export function SidePane({ open, onOpenChange, overdue, upcoming, children }: Pr
             {overdue}
           </span>
           <span className={styles.badgeLabel}>overdue</span>
-          <span className={`${styles.badge} ${styles.soon}`} data-testid="strip-upcoming" title={`${upcoming} in the next 7 days`}>
+          <span
+            className={`${styles.badge} ${styles.soon}`}
+            data-testid="strip-upcoming"
+            title={`${upcoming} in the next 7 days`}
+          >
             {upcoming}
           </span>
           <span className={styles.badgeLabel}>next 7 days</span>

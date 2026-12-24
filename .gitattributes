@@ -1,0 +1,2 @@
+# Keep text files LF in every checkout, as Prettier and ruff expect, whatever core.autocrlf says.
+* text=auto eol=lf

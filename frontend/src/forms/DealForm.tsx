@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { useContacts, useDeal, useMeta, useOrganizations } from "../api/queries";
 import { STAGE_LABELS, type ContactRow, type DealRow, type Meta, type OrganizationRow, type Stage } from "../api/types";
@@ -8,7 +8,7 @@ import { FormPanel, formStyles } from "../components/FormPanel";
 import { LoadFailed, Loading } from "../components/LoadFailed";
 import { RecordPicker, type PickerOption } from "../components/RecordPicker";
 import ui from "../components/ui.module.css";
-import { api } from "../lib/api";
+import { api, cents } from "../lib/api";
 import { centsToDollars, dollarsToCents } from "../lib/money";
 import { useToday } from "../lib/useToday";
 import { AddOrganizationForm } from "./AddOrganizationForm";
@@ -21,12 +21,17 @@ export function dealSchema(today: string) {
   return z
     .object({
       name: z.string().trim().min(1, "Enter a name."),
-      organization_id: z.number().nullable().refine((v) => v !== null, "Choose an organization."),
+      organization_id: z
+        .number()
+        .nullable()
+        .refine((v) => v !== null, "Choose an organization."),
       main_contact_id: z.number().nullable(),
       stage: z.enum(STAGE_KEYS, { error: "Choose a stage." }),
       value: z.string().superRefine((text, ctx) => {
-        if (/^\s*\$?[\d,]+\.\d{3,}\s*$/.test(text)) ctx.addIssue({ code: "custom", message: "Enter the value with no more than two decimal places." });
-        else if (dollarsToCents(text) === null) ctx.addIssue({ code: "custom", message: "Enter a value of $0 or more." });
+        if (/^\s*\$?[\d,]+\.\d{3,}\s*$/.test(text))
+          ctx.addIssue({ code: "custom", message: "Enter the value with no more than two decimal places." });
+        else if (dollarsToCents(text) === null)
+          ctx.addIssue({ code: "custom", message: "Enter a value of $0 or more." });
       }),
       probability: z
         .string()
@@ -86,6 +91,44 @@ export default function DealForm({ id, defaults, onClose }: { id?: number; defau
   );
 }
 
+function editValues(deal: DealRow): DealValues {
+  return {
+    name: deal.name,
+    organization_id: deal.organization_id,
+    main_contact_id: deal.main_contact_id,
+    stage: deal.stage,
+    value: centsToDollars(cents(deal.value)),
+    probability: String(deal.probability),
+    close_date: deal.close_date,
+  };
+}
+
+/** A new deal starts with the usual probability for its stage, and today if it starts Won or Lost. */
+function newValues(defaults: Defaults | undefined, usual: Record<Stage, number>, today: string): DealValues {
+  const stage = defaults?.stage ?? "new";
+  return {
+    name: "",
+    organization_id: defaults?.organization_id ?? null,
+    main_contact_id: defaults?.main_contact_id ?? null,
+    stage,
+    value: "",
+    probability: String(usual[stage]),
+    close_date: isClosed(stage) ? today : "",
+  };
+}
+
+function dealBody(values: DealValues) {
+  return {
+    name: values.name.trim(),
+    organization_id: values.organization_id,
+    main_contact_id: values.main_contact_id,
+    stage: values.stage,
+    value: centsToDollars(dollarsToCents(values.value) ?? 0),
+    probability: Number(values.probability),
+    close_date: values.close_date,
+  };
+}
+
 export function DealFormBody({
   id,
   title,
@@ -107,26 +150,22 @@ export function DealFormBody({
   today: string;
   onClose: () => void;
 }) {
-  const usual = useMemo(() => Object.fromEntries(meta.stages.map((s) => [s.key, s.probability])) as Record<Stage, number>, [meta]);
-  const startStage: Stage = deal?.stage ?? defaults?.stage ?? "new";
-  const start: DealValues = {
-    name: deal?.name ?? "",
-    organization_id: deal?.organization_id ?? defaults?.organization_id ?? null,
-    main_contact_id: deal ? deal.main_contact_id : (defaults?.main_contact_id ?? null),
-    stage: startStage,
-    value: deal ? centsToDollars(Math.round(deal.value * 100)) : "",
-    probability: String(deal?.probability ?? usual[startStage]),
-    close_date: deal?.close_date ?? (isClosed(startStage) ? today : ""),
-  };
+  const usual = useMemo(
+    () => Object.fromEntries(meta.stages.map((s) => [s.key, s.probability])) as Record<Stage, number>,
+    [meta],
+  );
   const schema = useMemo(() => dealSchema(today), [today]);
-  const form = useForm<DealValues>({ resolver: zodResolver(schema), defaultValues: start });
-  const { register, control, formState, setValue, watch, getValues } = form;
+  const form = useForm<DealValues>({
+    resolver: zodResolver(schema),
+    defaultValues: deal ? editValues(deal) : newValues(defaults, usual, today),
+  });
+  const { register, control, formState, setValue, getValues } = form;
   const errors = formState.errors;
   const { save, saving, formError } = useSave("deal", form.setError);
   const [creating, setCreating] = useState<string | null>(null);
   const [added, setAdded] = useState<PickerOption[]>([]);
 
-  const organizationId = watch("organization_id");
+  const organizationId = useWatch({ control, name: "organization_id" });
   const organizationOptions: PickerOption[] = [
     ...organizations.map((o) => ({ id: o.id, name: o.name, hint: o.industry })),
     ...added.filter((a) => !organizations.some((o) => o.id === a.id)),
@@ -152,15 +191,7 @@ export function DealFormBody({
   });
 
   const onSubmit = form.handleSubmit((values) => {
-    const body = {
-      name: values.name.trim(),
-      organization_id: values.organization_id,
-      main_contact_id: values.main_contact_id,
-      stage: values.stage,
-      value: centsToDollars(dollarsToCents(values.value) ?? 0),
-      probability: Number(values.probability),
-      close_date: values.close_date,
-    };
+    const body = dealBody(values);
     return save(
       () =>
         id === undefined
@@ -188,7 +219,12 @@ export function DealFormBody({
     >
       <FormError message={formError} />
       <Field id="deal-name" label="Name" error={errors.name?.message}>
-        <input className={ui.input} autoComplete="off" {...described("deal-name", errors.name?.message)} {...register("name")} />
+        <input
+          className={ui.input}
+          autoComplete="off"
+          {...described("deal-name", errors.name?.message)}
+          {...register("name")}
+        />
       </Field>
       <Field id="deal-organization" label="Organization" error={errors.organization_id?.message}>
         <Controller
@@ -246,7 +282,13 @@ export function DealFormBody({
       </Field>
       <div className={formStyles.row}>
         <Field id="deal-value" label="Value (USD)" error={errors.value?.message}>
-          <input className={`${ui.input} mono`} inputMode="decimal" placeholder="0" {...described("deal-value", errors.value?.message)} {...register("value")} />
+          <input
+            className={`${ui.input} mono`}
+            inputMode="decimal"
+            placeholder="0"
+            {...described("deal-value", errors.value?.message)}
+            {...register("value")}
+          />
         </Field>
         <Field id="deal-probability" label="Probability (%)" error={errors.probability?.message}>
           <input
@@ -258,7 +300,12 @@ export function DealFormBody({
         </Field>
       </div>
       <Field id="deal-close" label="Close date" error={errors.close_date?.message}>
-        <input className={`${ui.input} mono`} type="date" {...described("deal-close", errors.close_date?.message)} {...register("close_date")} />
+        <input
+          className={`${ui.input} mono`}
+          type="date"
+          {...described("deal-close", errors.close_date?.message)}
+          {...register("close_date")}
+        />
       </Field>
       {creating !== null && (
         <AddOrganizationForm

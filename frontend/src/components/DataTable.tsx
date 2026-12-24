@@ -209,7 +209,11 @@ export function DataTable<T extends { id: number }>({
                         className={column.align === "right" ? styles.right : undefined}
                         aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"}
                       >
-                        <button type="button" className={styles.sortButton} onClick={header.column.getToggleSortingHandler()}>
+                        <button
+                          type="button"
+                          className={styles.sortButton}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
                           {column.header}
                           {sorted === "asc" && <ArrowUp size={14} aria-hidden="true" />}
                           {sorted === "desc" && <ArrowDown size={14} aria-hidden="true" />}
@@ -234,7 +238,12 @@ export function DataTable<T extends { id: number }>({
                       </td>
                     ))}
                     <td className={styles.actions} onClick={(event) => event.stopPropagation()}>
-                      <button type="button" className={ui.iconButton} aria-label={`Edit ${rowLabel(record)}`} onClick={() => onEdit(record)}>
+                      <button
+                        type="button"
+                        className={ui.iconButton}
+                        aria-label={`Edit ${rowLabel(record)}`}
+                        onClick={() => onEdit(record)}
+                      >
                         <Pencil size={16} aria-hidden="true" />
                       </button>
                       <button
@@ -253,14 +262,24 @@ export function DataTable<T extends { id: number }>({
           </table>
           {pageCount > 1 && (
             <nav className={styles.pager} aria-label="Pages">
-              <button type="button" className={`${ui.button} ${ui.small}`} disabled={page === 0} onClick={() => table.previousPage()}>
+              <button
+                type="button"
+                className={`${ui.button} ${ui.small}`}
+                disabled={page === 0}
+                onClick={() => table.previousPage()}
+              >
                 <ChevronLeft size={15} aria-hidden="true" />
                 Previous
               </button>
               <span className={styles.pageText}>
                 Page {page + 1} of {pageCount}
               </span>
-              <button type="button" className={`${ui.button} ${ui.small}`} disabled={page >= pageCount - 1} onClick={() => table.nextPage()}>
+              <button
+                type="button"
+                className={`${ui.button} ${ui.small}`}
+                disabled={page >= pageCount - 1}
+                onClick={() => table.nextPage()}
+              >
                 Next
                 <ChevronRight size={15} aria-hidden="true" />
               </button>

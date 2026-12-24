@@ -58,7 +58,14 @@ function renderForm() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
-      <DealFormBody title="Add deal" meta={meta} organizations={organizations} contacts={contacts} today={TODAY} onClose={onClose} />
+      <DealFormBody
+        title="Add deal"
+        meta={meta}
+        organizations={organizations}
+        contacts={contacts}
+        today={TODAY}
+        onClose={onClose}
+      />
     </QueryClientProvider>,
   );
   return { onClose, dialog: screen.getByRole("dialog", { name: "Add deal" }) };
@@ -66,11 +73,14 @@ function renderForm() {
 
 function mockSave() {
   let resolve!: (response: Response) => void;
-  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(
-    () => new Promise<Response>((r) => (resolve = r)),
-  );
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise<Response>((r) => (resolve = r)));
   const reply = (body: Partial<DealRow>) =>
-    resolve(new Response(JSON.stringify({ id: 99, ...body }), { status: 201, headers: { "Content-Type": "application/json" } }));
+    resolve(
+      new Response(JSON.stringify({ id: 99, ...body }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
   return { fetchMock, reply };
 }
 
@@ -155,14 +165,17 @@ describe("DealForm: F4, organization and contact", () => {
 
     await user.click(within(dialog).getByLabelText(/Main contact/));
     const groups = screen.getAllByRole("group");
-    expect(groups.map((g) => g.getAttribute("aria-labelledby") && document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent)).toEqual([
-      "At Northwind Traders",
-      "Other contacts",
-    ]);
-    expect(within(groups[0]).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "Maria Lopez · Northwind Traders",
-      "Owen Brady · Northwind Traders",
-    ]);
+    expect(
+      groups.map(
+        (g) =>
+          g.getAttribute("aria-labelledby") && document.getElementById(g.getAttribute("aria-labelledby")!)?.textContent,
+      ),
+    ).toEqual(["At Northwind Traders", "Other contacts"]);
+    expect(
+      within(groups[0])
+        .getAllByRole("option")
+        .map((o) => o.textContent),
+    ).toEqual(["Maria Lopez · Northwind Traders", "Owen Brady · Northwind Traders"]);
     await user.click(within(groups[1]).getByRole("option", { name: /Ana Souza/ }));
     expect(within(dialog).getByLabelText(/Main contact/)).toHaveTextContent("Ana Souza");
     // Choosing someone from elsewhere doesn't change the organization.

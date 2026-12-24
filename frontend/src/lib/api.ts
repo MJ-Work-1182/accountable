@@ -44,40 +44,52 @@ export function useConnectionLost(): boolean {
 }
 
 type Method = "GET" | "POST" | "PATCH" | "DELETE";
+type RequestOptions = { method?: Method; body?: unknown; signal?: AbortSignal };
 
-export async function api<T>(path: string, options: { method?: Method; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const { method = "GET", body, signal } = options;
-  let response: Response;
-  try {
-    response = await fetch(`/api${path}`, {
-      method,
-      signal,
-      headers: body === undefined ? { Accept: "application/json" } : { Accept: "application/json", "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    setConnectionLost(true);
-    throw new ConnectionLost();
-  }
-
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await send(path, options);
   const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
   // The dev server answers for the backend when it's down, with a plain-text error. The
   // backend itself always answers in JSON, even on an unexpected error, so that reads as a
   // failed request (N6), not a lost connection.
-  if (!isJson && response.status >= 500) {
-    setConnectionLost(true);
-    throw new ConnectionLost();
-  }
+  if (!isJson && response.status >= 500) throw lostConnection();
   setConnectionLost(false);
+  return read<T>(response, isJson);
+}
 
+async function send(path: string, { method = "GET", body, signal }: RequestOptions): Promise<Response> {
+  const hasBody = body !== undefined;
+  try {
+    return await fetch(`/api${path}`, {
+      method,
+      signal,
+      headers: hasBody
+        ? { Accept: "application/json", "Content-Type": "application/json" }
+        : { Accept: "application/json" },
+      body: hasBody ? JSON.stringify(body) : undefined,
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw lostConnection();
+  }
+}
+
+function lostConnection(): ConnectionLost {
+  setConnectionLost(true);
+  return new ConnectionLost();
+}
+
+async function read<T>(response: Response, isJson: boolean): Promise<T> {
   if (response.status === 204) return undefined as T;
   const data = isJson ? await response.json() : null;
-  if (!response.ok) {
-    const detail = typeof data?.detail === "string" ? data.detail : "Something went wrong. Try again.";
-    throw new ApiError(response.status, detail, data?.fields ?? {});
-  }
+  if (!response.ok) throw failure(response.status, data);
   return data as T;
+}
+
+/** The server's error in plain words, with any per-field messages for the form. */
+function failure(status: number, data: { detail?: unknown; fields?: Record<string, string> } | null): ApiError {
+  const detail = typeof data?.detail === "string" ? data.detail : "Something went wrong. Try again.";
+  return new ApiError(status, detail, data?.fields ?? {});
 }
 
 export function isNotFound(error: unknown): boolean {

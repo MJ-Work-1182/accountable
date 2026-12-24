@@ -19,7 +19,9 @@ def test_a_body_that_isnt_json_is_refused(client):
 
 def test_a_patch_without_json_is_refused(client):
     org = new_org(client)
-    response = client.patch(f"/api/organizations/{org['id']}", content="name=Evil", headers={"Content-Type": "text/plain"})
+    response = client.patch(
+        f"/api/organizations/{org['id']}", content="name=Evil", headers={"Content-Type": "text/plain"}
+    )
     assert response.status_code == 415
 
 
@@ -28,7 +30,11 @@ def test_no_cors_headers_are_sent(client):
     assert "access-control-allow-origin" not in {k.lower() for k in response.headers}
     preflight = client.options(
         "/api/organizations",
-        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"},
+        headers={
+            "Origin": "https://evil.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
     )
     assert "access-control-allow-origin" not in {k.lower() for k in preflight.headers}
     assert preflight.status_code >= 400

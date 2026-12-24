@@ -57,7 +57,14 @@ function DealView({ deal }: { deal: DealRow }) {
     setChanging(true);
     try {
       const saved = await api<DealRow>(`/deals/${deal.id}`, { method: "PATCH", body: { stage } });
-      const message = closedMessage({ stage: saved.stage, probability: saved.probability, close_date: saved.close_date !== deal.close_date ? saved.close_date : undefined }, today);
+      const message = closedMessage(
+        {
+          stage: saved.stage,
+          probability: saved.probability,
+          close_date: saved.close_date !== deal.close_date ? saved.close_date : undefined,
+        },
+        today,
+      );
       toast.success(message ?? `Moved to ${STAGE_LABELS[saved.stage]}. Probability ${saved.probability}%.`);
     } catch (error) {
       toast.error(`Couldn't change the stage. ${error instanceof Error ? error.message : "Try again."}`);
@@ -99,7 +106,13 @@ function DealView({ deal }: { deal: DealRow }) {
               <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
             </dd>
             <dt>Main contact</dt>
-            <dd>{deal.main_contact_id ? <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link> : <span className={ui.muted}>None</span>}</dd>
+            <dd>
+              {deal.main_contact_id ? (
+                <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
+              ) : (
+                <span className={ui.muted}>None</span>
+              )}
+            </dd>
             <dt>
               <label htmlFor="deal-page-stage">Stage</label>
             </dt>
@@ -125,7 +138,13 @@ function DealView({ deal }: { deal: DealRow }) {
             <dt>Probability</dt>
             <dd className="mono">{deal.probability}%</dd>
             <dt>Expected</dt>
-            <dd>{isOpen(deal.stage) && deal.expected !== null ? <Money dollars={deal.expected} /> : <span className={ui.muted}>Closed deal</span>}</dd>
+            <dd>
+              {isOpen(deal.stage) && deal.expected !== null ? (
+                <Money dollars={deal.expected} />
+              ) : (
+                <span className={ui.muted}>Closed deal</span>
+              )}
+            </dd>
             <dt>Close date</dt>
             <dd>
               <span className="mono">{formatDate(deal.close_date)}</span> {deal.late && <LateChip />}

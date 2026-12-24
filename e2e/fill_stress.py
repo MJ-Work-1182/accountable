@@ -20,7 +20,12 @@ def main(path: str) -> None:
     with db.write(engine) as conn:
         db.wipe(conn)
         org_ids = [
-            conn.execute(organizations.insert().values(name=f"Stress Org {i:03d}", industry=rng.choice(["Retail", "Software", "Finance"]))).inserted_primary_key[0]
+            db.insert_one(
+                conn,
+                organizations.insert().values(
+                    name=f"Stress Org {i:03d}", industry=rng.choice(["Retail", "Software", "Finance"])
+                ),
+            )
             for i in range(120)
         ]
         contact_rows = [
@@ -49,7 +54,9 @@ def main(path: str) -> None:
                     "stage": stage,
                     "value_cents": rng.randrange(5_000, 200_000) * 100,
                     "probability": rules.USUAL_PROBABILITY[stage],
-                    "close_date": today - timedelta(days=rng.randrange(0, 330)) if closed else today + timedelta(days=rng.randrange(-20, 120)),
+                    "close_date": today - timedelta(days=rng.randrange(0, 330))
+                    if closed
+                    else today + timedelta(days=rng.randrange(-20, 120)),
                     "position": positions[stage],
                     "created_at": now - timedelta(days=rng.randrange(1, 340)),
                 }

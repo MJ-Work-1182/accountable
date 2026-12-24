@@ -256,7 +256,7 @@ test.describe("deals", () => {
 
   test("its page shows everything and changes stage right there (R3)", async ({ page }) => {
     await open(page, "/pipeline");
-    const card = page.getByRole("region", { name: "Proposal", exact: true }).locator("li[data-deal-id]").first();
+    const card = page.getByRole("region", { name: "Proposal", exact: true }).locator("[data-deal-id]").first();
     const name = (await card.locator("div").first().locator("span").first().textContent())!;
     await card.click();
     await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();

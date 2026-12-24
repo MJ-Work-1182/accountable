@@ -64,7 +64,7 @@ test("a deal's activity shows on its main contact's timeline, with the deal it c
   await open(page, "/pipeline");
   const card = page
     .getByRole("region", { name: "Qualified", exact: true })
-    .locator("li[data-deal-id]")
+    .locator("[data-deal-id]")
     .filter({ hasNot: page.getByText("No main contact") })
     .first();
   const dealName = (await card.locator("div").first().locator("span").first().textContent())!;
@@ -84,7 +84,7 @@ test("a deal's activity shows on its main contact's timeline, with the deal it c
 
 test("a move adds a stage-change entry that can't be edited", async ({ page }) => {
   await open(page, "/pipeline");
-  const card = page.getByRole("region", { name: "New", exact: true }).locator("li[data-deal-id]").first();
+  const card = page.getByRole("region", { name: "New", exact: true }).locator("[data-deal-id]").first();
   const dealName = (await card.locator("div").first().locator("span").first().textContent())!;
   await card.click();
   await page.getByRole("region", { name: "Details" }).getByLabel("Stage").selectOption("qualified");

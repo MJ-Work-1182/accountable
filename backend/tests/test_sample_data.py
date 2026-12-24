@@ -3,12 +3,13 @@
 import re
 from collections import Counter
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
 from sqlalchemy import select
 
 from accountable import db, rules, sample_data
-from accountable.tables import activities, contacts, deals, metadata, organizations, stage_changes
+from accountable.tables import metadata
 
 DAYS = [date(2026, 6, 17), date(2026, 7, 1), date(2026, 12, 31), date(2027, 3, 1)]
 
@@ -41,7 +42,10 @@ def test_organizations(seeded):
     orgs = data["organizations"]
     assert len(orgs) == 16
     industries = {o["industry"].lower() for o in orgs}
-    assert len(industries & {"software", "manufacturing", "healthcare", "retail", "logistics", "finance", "education"}) >= 6
+    assert (
+        len(industries & {"software", "manufacturing", "healthcare", "retail", "logistics", "finance", "education"})
+        >= 6
+    )
 
 
 def test_contacts(seeded):
@@ -82,7 +86,7 @@ def test_won_and_lost_deals(seeded):
 
 
 def test_activities(seeded):
-    data, today, now = seeded
+    data, today, _ = seeded
     acts = data["activities"]
     assert len(acts) == 180
     assert {a["type"] for a in acts} == {"note", "call", "email"}
@@ -108,7 +112,7 @@ def test_every_deal_has_a_full_stage_history(seeded):
         history = sorted((s for s in data["stage_changes"] if s["deal_id"] == deal["id"]), key=lambda s: s["id"])
         assert history, deal["name"]
         assert history[0]["from_stage"] is None
-        for before, after in zip(history, history[1:]):
+        for before, after in pairwise(history):
             assert after["from_stage"] == before["to_stage"]
             assert after["changed_at"] >= before["changed_at"]
         assert history[-1]["to_stage"] == deal["stage"]

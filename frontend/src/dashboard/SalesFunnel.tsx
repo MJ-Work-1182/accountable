@@ -24,7 +24,9 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
     ? "Sales funnel: no deals created in the last 12 months."
     : `Sales funnel for deals created in the last 12 months: ${shape.bars.map((b) => `${b.label} ${b.value}`).join(", ")}. ${shape.connectors
         .map((c) => c.pill.text)
-        .join(", ")}.${funnel.weakest !== null ? ` The weakest step is ${shape.connectors[funnel.weakest].pill.text}.` : ""}${
+        .join(
+          ", ",
+        )}.${funnel.weakest !== null ? ` The weakest step is ${shape.connectors[funnel.weakest].pill.text}.` : ""}${
         shape.winRate ? ` ${shape.winRate} of the value that entered New was won.` : ""
       }`;
 
@@ -44,7 +46,12 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
           </div>
           <div ref={ref} className={styles.chartBox} role="img" aria-label={summary}>
             {width > 0 && (
-              <svg className={styles.funnelSvg} width={shape.width} height={shape.height} viewBox={`0 0 ${shape.width} ${shape.height}`}>
+              <svg
+                className={styles.funnelSvg}
+                width={shape.width}
+                height={shape.height}
+                viewBox={`0 0 ${shape.width} ${shape.height}`}
+              >
                 {shape.connectors.map((c) => {
                   const weak = c.pill.weak;
                   return (
@@ -60,7 +67,12 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
                         stroke={weak ? "#B4462A" : "#CDD8DB"}
                         strokeWidth={weak ? 1.5 : 1}
                       />
-                      <text x={shape.centre} y={c.y + 19} textAnchor="middle" style={{ fill: weak ? "#B4462A" : "#073B4C", fontWeight: 500 }}>
+                      <text
+                        x={shape.centre}
+                        y={c.y + 19}
+                        textAnchor="middle"
+                        style={{ fill: weak ? "#B4462A" : "#073B4C", fontWeight: 500 }}
+                      >
                         {c.pill.text}
                       </text>
                       <text x={shape.width} y={c.y + 19} textAnchor="end">
@@ -70,8 +82,20 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
                   );
                 })}
                 {shape.bars.map((bar, i) => (
-                  <g key={bar.stage} className={styles.funnelBar} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
-                    <rect x={bar.x} y={bar.y} width={bar.width} height={BAR_HEIGHT} rx={8} fill={FILL[bar.stage].fill} />
+                  <g
+                    key={bar.stage}
+                    className={styles.funnelBar}
+                    onMouseEnter={() => setHover(i)}
+                    onMouseLeave={() => setHover(null)}
+                  >
+                    <rect
+                      x={bar.x}
+                      y={bar.y}
+                      width={bar.width}
+                      height={BAR_HEIGHT}
+                      rx={8}
+                      fill={FILL[bar.stage].fill}
+                    />
                     <text
                       x={shape.centre}
                       y={bar.y + 20}
@@ -80,7 +104,12 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
                     >
                       {bar.label}
                     </text>
-                    <text x={shape.width} y={bar.y + 20} textAnchor="end" style={{ fill: "#073B4C", fontSize: 13, fontWeight: 500 }}>
+                    <text
+                      x={shape.width}
+                      y={bar.y + 20}
+                      textAnchor="end"
+                      style={{ fill: "#073B4C", fontSize: 13, fontWeight: 500 }}
+                    >
                       {bar.value}
                     </text>
                   </g>

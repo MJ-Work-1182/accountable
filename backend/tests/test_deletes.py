@@ -24,7 +24,9 @@ def test_organization_with_deals_cant_be_deleted(client):
     org = new_org(client)
     for i in range(3):
         new_deal(client, org["id"], f"Deal {i}")
-    message = "Northwind Traders has 3 deals, so it can't be deleted. Move them to another organization or delete them first."
+    message = (
+        "Northwind Traders has 3 deals, so it can't be deleted. Move them to another organization or delete them first."
+    )
     preview = client.get(f"/api/organizations/{org['id']}/delete-preview").json()
     assert (preview["can_delete"], preview["deal_count"], preview["message"]) == (False, 3, message)
     response = client.delete(f"/api/organizations/{org['id']}")
@@ -67,10 +69,16 @@ def test_contact_delete_keeps_deals_and_deletes_their_activities(client):
 
 def test_contact_delete_messages_with_nothing_linked(client):
     sam = new_contact(client, "Sam Taylor")
-    assert client.get(f"/api/contacts/{sam['id']}/delete-preview").json()["message"] == "Delete Sam Taylor? This can't be undone."
+    assert (
+        client.get(f"/api/contacts/{sam['id']}/delete-preview").json()["message"]
+        == "Delete Sam Taylor? This can't be undone."
+    )
     jo = new_contact(client, "Jo Park")
     log(client, contact_id=jo["id"])
-    assert client.get(f"/api/contacts/{jo['id']}/delete-preview").json()["message"] == "Delete Jo Park? Their 1 activity will be deleted. This can't be undone."
+    assert (
+        client.get(f"/api/contacts/{jo['id']}/delete-preview").json()["message"]
+        == "Delete Jo Park? Their 1 activity will be deleted. This can't be undone."
+    )
 
 
 def test_deal_delete_removes_its_activities_and_stage_history(client, conn_for):

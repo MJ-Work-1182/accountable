@@ -1,5 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { addDaysTo, daysFrom, formatDate, formatMoment, formatShortDate, formatTime, localDateOf, toPlainDate } from "./dates";
+import {
+  addDaysTo,
+  daysFrom,
+  formatDate,
+  formatMoment,
+  formatShortDate,
+  formatTime,
+  localDateOf,
+  toPlainDate,
+} from "./dates";
 
 // West of UTC, where reading "2026-12-22" as UTC midnight would show 21 Dec.
 const savedTz = process.env.TZ;

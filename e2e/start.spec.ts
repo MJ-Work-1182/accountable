@@ -27,7 +27,7 @@ test("the rail reaches all five sections, each with sample data", async ({ page 
   await nav.getByRole("link", { name: "Pipeline" }).click();
   await expect(page).toHaveURL(/\/pipeline$/);
   await expect(page.getByRole("heading", { name: "Pipeline", level: 1 })).toBeVisible();
-  await expect(page.locator("li[data-deal-id]")).toHaveCount(60);
+  await expect(page.locator("[data-deal-id]")).toHaveCount(60);
 
   await nav.getByRole("link", { name: "Deals" }).click();
   await expect(page).toHaveURL(/\/deals$/);

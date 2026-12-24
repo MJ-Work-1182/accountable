@@ -13,7 +13,11 @@ import { described, Field, FormError, useSave } from "./shared";
 export function normalizeWebsite(text: string): string | null {
   const value = text.trim();
   if (!value) return "";
-  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value) ? value : /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(value) ? null : `https://${value}`;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(value)
+    ? value
+    : /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(value)
+      ? null
+      : `https://${value}`;
   if (!withScheme || /\s/.test(withScheme)) return null;
   try {
     const url = new URL(withScheme);
@@ -25,7 +29,9 @@ export function normalizeWebsite(text: string): string | null {
 
 export const organizationSchema = z.object({
   name: z.string().trim().min(1, "Enter a name."),
-  website: z.string().refine((v) => normalizeWebsite(v) !== null, "Enter a web address starting with http:// or https://."),
+  website: z
+    .string()
+    .refine((v) => normalizeWebsite(v) !== null, "Enter a web address starting with http:// or https://."),
   industry: z.string(),
   notes: z.string(),
 });
@@ -58,13 +64,30 @@ export function OrganizationFields({
   return (
     <>
       <Field id={`${prefix}-name`} label="Name" error={errors.name?.message}>
-        <input className={ui.input} autoComplete="off" {...described(`${prefix}-name`, errors.name?.message)} {...register("name")} />
+        <input
+          className={ui.input}
+          autoComplete="off"
+          {...described(`${prefix}-name`, errors.name?.message)}
+          {...register("name")}
+        />
       </Field>
       <Field id={`${prefix}-website`} label="Website" hint="optional" error={errors.website?.message}>
-        <input className={ui.input} inputMode="url" placeholder="northwind.example" {...described(`${prefix}-website`, errors.website?.message)} {...register("website")} />
+        <input
+          className={ui.input}
+          inputMode="url"
+          placeholder="northwind.example"
+          {...described(`${prefix}-website`, errors.website?.message)}
+          {...register("website")}
+        />
       </Field>
       <Field id={`${prefix}-industry`} label="Industry" hint="optional" error={errors.industry?.message}>
-        <input className={ui.input} list={`${prefix}-industries`} autoComplete="off" {...described(`${prefix}-industry`)} {...register("industry")} />
+        <input
+          className={ui.input}
+          list={`${prefix}-industries`}
+          autoComplete="off"
+          {...described(`${prefix}-industry`)}
+          {...register("industry")}
+        />
         <datalist id={`${prefix}-industries`}>
           {industries.map((industry) => (
             <option key={industry} value={industry} />
@@ -106,7 +129,9 @@ export default function OrganizationForm({ id, onClose }: { id?: number; onClose
     industry: existing.data?.industry ?? "",
     notes: existing.data?.notes ?? "",
   };
-  return <OrganizationFormBody id={id} title={title} start={start} industries={industries.data ?? []} onClose={onClose} />;
+  return (
+    <OrganizationFormBody id={id} title={title} start={start} industries={industries.data ?? []} onClose={onClose} />
+  );
 }
 
 function OrganizationFormBody({

@@ -32,7 +32,8 @@ export function Figures({ figures }: { figures: Dashboard["figures"] }) {
       value: formatMoney(cents(figures.open_pipeline.value)),
       note: (
         <>
-          <span className={styles.m}>{figures.open_pipeline.count}</span> open {figures.open_pipeline.count === 1 ? "deal" : "deals"}
+          <span className={styles.m}>{figures.open_pipeline.count}</span> open{" "}
+          {figures.open_pipeline.count === 1 ? "deal" : "deals"}
         </>
       ),
       to: "/pipeline",

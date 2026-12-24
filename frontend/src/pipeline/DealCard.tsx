@@ -36,28 +36,36 @@ export const CardBody = memo(function CardBody({ deal, today }: { deal: DealRow;
   );
 });
 
+/**
+ * A list item holding the card itself, which is a button: Tab to it, Space to pick it up (P9), Enter or a click to open
+ * the deal (P5). The button sits inside the item so the column stays a list a screen reader can count.
+ */
 export const DealCard = memo(function DealCard({ deal, today }: { deal: DealRow; today: string }) {
   const navigate = useNavigate();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id });
 
-  function onKeyDown(event: KeyboardEvent<HTMLLIElement>) {
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     listeners?.onKeyDown?.(event);
     if (!event.defaultPrevented && event.key === "Enter" && !isDragging) navigate(`/deals/${deal.id}`);
   }
 
   return (
-    <li
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      onKeyDown={onKeyDown}
-      onClick={() => navigate(`/deals/${deal.id}`)}
-      aria-roledescription="deal card"
-      data-deal-id={deal.id}
-      className={`${styles.card} ${deal.late ? styles.late : ""} ${isDragging ? styles.slot : ""}`}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-    >
-      <CardBody deal={deal} today={today} />
+    <li>
+      <div
+        ref={setNodeRef}
+        {...attributes}
+        {...listeners}
+        role="button"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onClick={() => navigate(`/deals/${deal.id}`)}
+        aria-roledescription="deal card"
+        data-deal-id={deal.id}
+        className={`${styles.card} ${deal.late ? styles.late : ""} ${isDragging ? styles.slot : ""}`}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
+      >
+        <CardBody deal={deal} today={today} />
+      </div>
     </li>
   );
 });

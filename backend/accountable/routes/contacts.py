@@ -1,10 +1,10 @@
-from datetime import date
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import Connection, Engine, func, select
+from fastapi import APIRouter, Query
+from sqlalchemy import Connection, func, select
 
 from accountable import db, rules, timeline
-from accountable.deps import get_engine, get_today
+from accountable.deps import AppEngine, Today
 from accountable.schemas.activities import Timeline
 from accountable.schemas.common import field_errors, not_found
 from accountable.schemas.contacts import Contact, ContactCreate, ContactDeletePreview, ContactRow, ContactUpdate
@@ -46,21 +46,21 @@ def _check_organization(conn: Connection, organization_id: int | None) -> None:
 
 
 @router.get("", response_model=list[ContactRow])
-def list_contacts(engine: Engine = Depends(get_engine)):
+def list_contacts(engine: AppEngine):
     with db.read(engine) as conn:
         return _rows(conn)
 
 
 @router.post("", response_model=ContactRow, status_code=201)
-def create_contact(body: ContactCreate, engine: Engine = Depends(get_engine)):
+def create_contact(body: ContactCreate, engine: AppEngine):
     with db.write(engine) as conn:
         _check_organization(conn, body.organization_id)
-        new_id = conn.execute(contacts.insert().values(**body.model_dump())).inserted_primary_key[0]
+        new_id = db.insert_one(conn, contacts.insert().values(**body.model_dump()))
         return _rows(conn, new_id)[0]
 
 
 @router.get("/{contact_id}", response_model=Contact)
-def get_contact(contact_id: int, engine: Engine = Depends(get_engine), today: date = Depends(get_today)):
+def get_contact(contact_id: int, engine: AppEngine, today: Today):
     with db.read(engine) as conn:
         rows = _rows(conn, contact_id)
         if not rows:
@@ -89,7 +89,7 @@ def get_contact(contact_id: int, engine: Engine = Depends(get_engine), today: da
 
 
 @router.patch("/{contact_id}", response_model=ContactRow)
-def update_contact(contact_id: int, body: ContactUpdate, engine: Engine = Depends(get_engine)):
+def update_contact(contact_id: int, body: ContactUpdate, engine: AppEngine):
     with db.write(engine) as conn:
         _exists(conn, contact_id)
         values = body.model_dump(exclude_unset=True)
@@ -107,7 +107,7 @@ def _counts(conn: Connection, contact_id: int) -> tuple[int, int]:
 
 
 @router.get("/{contact_id}/delete-preview", response_model=ContactDeletePreview)
-def delete_preview(contact_id: int, engine: Engine = Depends(get_engine)):
+def delete_preview(contact_id: int, engine: AppEngine):
     with db.read(engine) as conn:
         name = _exists(conn, contact_id)
         deal_count, activity_count = _counts(conn, contact_id)
@@ -127,7 +127,7 @@ def delete_preview(contact_id: int, engine: Engine = Depends(get_engine)):
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(contact_id: int, engine: Engine = Depends(get_engine)):
+def delete_contact(contact_id: int, engine: AppEngine):
     # Their deals stay with no main contact (SET NULL). Activities logged on the contact go
     # (CASCADE). Activities logged on their deals belong to the deals, so they stay (D3).
     with db.write(engine) as conn:
@@ -138,9 +138,9 @@ def delete_contact(contact_id: int, engine: Engine = Depends(get_engine)):
 @router.get("/{contact_id}/timeline", response_model=Timeline)
 def contact_timeline(
     contact_id: int,
-    limit: int = Query(50, ge=1, le=500),
-    offset: int = Query(0, ge=0),
-    engine: Engine = Depends(get_engine),
+    engine: AppEngine,
+    limit: Annotated[int, Query(ge=1, le=500)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
     with db.read(engine) as conn:
         _exists(conn, contact_id)

@@ -22,7 +22,11 @@ export function RecentActivity({ entries, today }: { entries: TimelineEntry[]; t
           {shown.map((entry) => {
             const kind = entry.kind === "activity" && entry.type ? entry.type : "stage";
             const Icon = kind === "stage" ? ArrowRight : TYPE_ICONS[kind];
-            const about = entry.deal ? { to: `/deals/${entry.deal.id}`, name: entry.deal.name } : entry.contact ? { to: `/contacts/${entry.contact.id}`, name: entry.contact.name } : null;
+            const about = entry.deal
+              ? { to: `/deals/${entry.deal.id}`, name: entry.deal.name }
+              : entry.contact
+                ? { to: `/contacts/${entry.contact.id}`, name: entry.contact.name }
+                : null;
             return (
               <li key={`${entry.kind}-${entry.id}`} className={styles.recentItem}>
                 <span className={`${styles.dot} ${styles[`dot-${kind}`]}`}>

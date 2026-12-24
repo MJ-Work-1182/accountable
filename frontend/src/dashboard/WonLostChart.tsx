@@ -75,7 +75,8 @@ export function WonLostChart({ months }: { months: Month[] }) {
                   const month = active && payload?.[0] ? (payload[0].payload as Month) : null;
                   return month ? (
                     <ChartTooltip title={`${month.label} ${month.year}${month.current ? ", so far" : ""}`}>
-                      <span className={styles.m}>{month.won}</span> won, <span className={styles.m}>{month.lost}</span> lost
+                      <span className={styles.m}>{month.won}</span> won, <span className={styles.m}>{month.lost}</span>{" "}
+                      lost
                     </ChartTooltip>
                   ) : null;
                 }}
@@ -87,7 +88,12 @@ export function WonLostChart({ months }: { months: Month[] }) {
                 maxBarSize={10}
                 isAnimationActive={!prefersReducedMotion()}
                 animationDuration={400}
-                label={(props: { x?: number | string; y?: number | string; width?: number | string; index?: number }) =>
+                label={(props: {
+                  x?: number | string;
+                  y?: number | string;
+                  width?: number | string;
+                  index?: number;
+                }) =>
                   months[props.index ?? -1]?.current ? (
                     <text
                       x={Number(props.x) + Number(props.width) + 1}
@@ -108,7 +114,14 @@ export function WonLostChart({ months }: { months: Month[] }) {
                   <Cell key={m.month} fillOpacity={m.current ? 0.45 : 1} />
                 ))}
               </Bar>
-              <Bar dataKey="lost" fill={LOST} radius={[3, 3, 0, 0]} maxBarSize={10} isAnimationActive={!prefersReducedMotion()} animationDuration={400}>
+              <Bar
+                dataKey="lost"
+                fill={LOST}
+                radius={[3, 3, 0, 0]}
+                maxBarSize={10}
+                isAnimationActive={!prefersReducedMotion()}
+                animationDuration={400}
+              >
                 {months.map((m) => (
                   <Cell key={m.month} fillOpacity={m.current ? 0.45 : 1} />
                 ))}

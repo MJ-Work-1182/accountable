@@ -4,10 +4,20 @@ import { BAR_HEIGHT, funnelGeometry, GAP, MIN_BAR } from "./funnelGeometry";
 
 const ORDER: Stage[] = ["new", "qualified", "proposal", "negotiation", "won"];
 
-function funnel(values: number[], shares: (number | null)[], weakest: number | null, winRate: number | null): FunnelData {
+function funnel(
+  values: number[],
+  shares: (number | null)[],
+  weakest: number | null,
+  winRate: number | null,
+): FunnelData {
   return {
     stages: ORDER.map((stage, i) => ({ stage, value: values[i], count: values[i] > 0 ? 1 : 0 })),
-    steps: ORDER.slice(1).map((to, i) => ({ from_stage: ORDER[i], to_stage: to, share: shares[i], dropped: values[i] - values[i + 1] })),
+    steps: ORDER.slice(1).map((to, i) => ({
+      from_stage: ORDER[i],
+      to_stage: to,
+      share: shares[i],
+      dropped: values[i] - values[i + 1],
+    })),
     weakest,
     win_rate: winRate,
   };

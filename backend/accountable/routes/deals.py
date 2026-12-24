@@ -1,10 +1,11 @@
-from datetime import date, datetime
+from datetime import date
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
-from sqlalchemy import Connection, Engine, func, select
+from fastapi import APIRouter, Query
+from sqlalchemy import Connection, func, select
 
 from accountable import db, rules, timeline
-from accountable.deps import get_engine, get_now, get_today
+from accountable.deps import AppEngine, Now, Today
 from accountable.schemas.activities import Timeline
 from accountable.schemas.common import field_errors, not_found
 from accountable.schemas.deals import DealCreate, DealDeletePreview, DealRow, DealUpdate, check_close_date
@@ -49,14 +50,17 @@ def _current(conn: Connection, deal_id: int):
 
 
 def _check_links(conn: Connection, organization_id: int | None, contact_id: int | None) -> None:
-    if organization_id is not None and not conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first():
+    if (
+        organization_id is not None
+        and not conn.execute(select(organizations.c.id).where(organizations.c.id == organization_id)).first()
+    ):
         raise field_errors({"organization_id": "That organization no longer exists. Choose another."})
     if contact_id is not None and not conn.execute(select(contacts.c.id).where(contacts.c.id == contact_id)).first():
         raise field_errors({"main_contact_id": "That contact no longer exists. Choose another."})
 
 
 @router.get("", response_model=list[DealRow])
-def list_deals(engine: Engine = Depends(get_engine), today: date = Depends(get_today)):
+def list_deals(engine: AppEngine, today: Today):
     with db.read(engine) as conn:
         return deal_rows(conn, today)
 
@@ -64,9 +68,9 @@ def list_deals(engine: Engine = Depends(get_engine), today: date = Depends(get_t
 @router.post("", response_model=DealRow, status_code=201)
 def create_deal(
     body: DealCreate,
-    engine: Engine = Depends(get_engine),
-    today: date = Depends(get_today),
-    now: datetime = Depends(get_now),
+    engine: AppEngine,
+    today: Today,
+    now: Now,
 ):
     close_date = body.close_date
     if close_date is None and body.stage in rules.CLOSED_STAGES:
@@ -75,7 +79,8 @@ def create_deal(
     probability = body.probability if body.probability is not None else rules.USUAL_PROBABILITY[body.stage]
     with db.write(engine) as conn:
         _check_links(conn, body.organization_id, body.main_contact_id)
-        new_id = conn.execute(
+        new_id = db.insert_one(
+            conn,
             deals.insert().values(
                 name=body.name,
                 organization_id=body.organization_id,
@@ -87,8 +92,8 @@ def create_deal(
                 position=0,
                 created_at=now,
                 updated_at=now,
-            )
-        ).inserted_primary_key[0]
+            ),
+        )
         # A new deal goes to the top of its column, with a "Created in" entry.
         rules.place_in_column(conn, new_id, body.stage, 0)
         rules.record_stage_change(conn, new_id, None, body.stage, now)
@@ -96,7 +101,7 @@ def create_deal(
 
 
 @router.get("/{deal_id}", response_model=DealRow)
-def get_deal(deal_id: int, engine: Engine = Depends(get_engine), today: date = Depends(get_today)):
+def get_deal(deal_id: int, engine: AppEngine, today: Today):
     with db.read(engine) as conn:
         return one_deal(conn, deal_id, today)
 
@@ -105,9 +110,9 @@ def get_deal(deal_id: int, engine: Engine = Depends(get_engine), today: date = D
 def update_deal(
     deal_id: int,
     body: DealUpdate,
-    engine: Engine = Depends(get_engine),
-    today: date = Depends(get_today),
-    now: datetime = Depends(get_now),
+    engine: AppEngine,
+    today: Today,
+    now: Now,
 ):
     values = body.model_dump(exclude_unset=True)
     with db.write(engine) as conn:
@@ -140,7 +145,7 @@ def update_deal(
 
 
 @router.get("/{deal_id}/delete-preview", response_model=DealDeletePreview)
-def delete_preview(deal_id: int, engine: Engine = Depends(get_engine)):
+def delete_preview(deal_id: int, engine: AppEngine):
     with db.read(engine) as conn:
         deal = _current(conn, deal_id)
         count = conn.execute(select(func.count()).where(activities.c.deal_id == deal_id)).scalar_one()
@@ -154,7 +159,7 @@ def delete_preview(deal_id: int, engine: Engine = Depends(get_engine)):
 
 
 @router.delete("/{deal_id}", status_code=204)
-def delete_deal(deal_id: int, engine: Engine = Depends(get_engine)):
+def delete_deal(deal_id: int, engine: AppEngine):
     # Its activities and stage history go with it (CASCADE).
     with db.write(engine) as conn:
         deal = _current(conn, deal_id)
@@ -165,9 +170,9 @@ def delete_deal(deal_id: int, engine: Engine = Depends(get_engine)):
 @router.get("/{deal_id}/timeline", response_model=Timeline)
 def deal_timeline(
     deal_id: int,
-    limit: int = Query(50, ge=1, le=500),
-    offset: int = Query(0, ge=0),
-    engine: Engine = Depends(get_engine),
+    engine: AppEngine,
+    limit: Annotated[int, Query(ge=1, le=500)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
     with db.read(engine) as conn:
         _current(conn, deal_id)

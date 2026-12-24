@@ -1,39 +1,27 @@
-// npm test: the type checks, then every unit and end-to-end test. Every step runs even if an
-// earlier one fails, so one run shows everything that's broken; it exits non-zero if any failed.
-import { spawnSync } from "node:child_process";
+// npm test: the type checks, then every unit and end-to-end test, with unit test coverage of at
+// least 80%. It exits non-zero if any step fails.
+import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { ROOT, setup } from "./setup.mjs";
+import { bin, node, runSteps, step } from "./steps.mjs";
 
-setup();
+const tsc = bin("typescript", "bin", "tsc");
 
-const node = process.execPath;
-const bin = (...parts) => join(ROOT, "node_modules", ...parts);
-
-const steps = [
-  ["Type check (frontend)", node, [bin("typescript", "bin", "tsc"), "-p", "frontend/tsconfig.json"]],
-  ["Type check (end-to-end tests)", node, [bin("typescript", "bin", "tsc"), "-p", "e2e/tsconfig.json"]],
-  ["Backend unit tests (pytest)", "uv", ["run", "--no-sync", "pytest", "-q"]],
-  ["Frontend unit tests (Vitest)", node, [bin("vitest", "vitest.mjs"), "run"], join(ROOT, "frontend")],
+export function testSteps({ endToEnd = true } = {}) {
+  const steps = [
+    step("Type check (frontend)", node, [tsc, "-p", "frontend/tsconfig.json"]),
+    step("Type check (end-to-end tests)", node, [tsc, "-p", "e2e/tsconfig.json"]),
+    step("Type check (backend, ty)", "uv", ["run", "--no-sync", "ty", "check", "backend", "e2e"]),
+    // The 80% minimum is set in pyproject.toml and frontend/vitest.config.ts.
+    step("Backend unit tests (pytest)", "uv", ["run", "--no-sync", "pytest", "-q", "--cov", "--cov-report=term"]),
+    step("Frontend unit tests (Vitest)", node, [bin("vitest", "vitest.mjs"), "run", "--coverage"], join(ROOT, "frontend")),
+  ];
   // Every Playwright project: the app tests, then the stress run on its own.
-  ["End-to-end tests (Playwright)", node, [bin("@playwright", "test", "cli.js"), "test"]],
-];
-
-const results = [];
-for (const [title, command, args, cwd = ROOT] of steps) {
-  console.log(`\n=== ${title} ===\n`);
-  const started = Date.now();
-  const result = spawnSync(command, args, { cwd, stdio: "inherit" });
-  const passed = !result.error && result.status === 0;
-  if (result.error) console.error(`Couldn't run it: ${result.error.message}`);
-  results.push({ title, passed, seconds: Math.round((Date.now() - started) / 1000) });
+  if (endToEnd) steps.push(step("End-to-end tests (Playwright)", node, [bin("@playwright", "test", "cli.js"), "test"]));
+  return steps;
 }
 
-console.log("\n=== Summary ===\n");
-for (const { title, passed, seconds } of results) console.log(`  ${passed ? "PASS" : "FAIL"}  ${title} (${seconds}s)`);
-
-const failed = results.filter((r) => !r.passed);
-if (failed.length > 0) {
-  console.error(`\n${failed.length} of ${results.length} steps failed.\n`);
-  process.exit(1);
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  setup();
+  runSteps(testSteps(), "All tests passed.");
 }
-console.log("\nAll tests passed.\n");

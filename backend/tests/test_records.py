@@ -36,12 +36,20 @@ def test_organization_list_extras(client):
     new_deal(client, org["id"], "ERP rollout", value=1250.50, stage="new")
     new_deal(client, org["id"], "Old win", value=99000, stage="won", close_date="2026-06-01")
     rows = {o["id"]: o for o in client.get("/api/organizations").json()}
-    assert (rows[org["id"]]["contact_count"], rows[org["id"]]["open_deal_count"], rows[org["id"]]["open_value"]) == (2, 2, 37250.5)
+    assert (rows[org["id"]]["contact_count"], rows[org["id"]]["open_deal_count"], rows[org["id"]]["open_value"]) == (
+        2,
+        2,
+        37250.5,
+    )
     assert rows[other["id"]]["open_value"] == 0
 
     detail = client.get(f"/api/organizations/{org['id']}").json()
     assert sorted(c["name"] for c in detail["contacts"]) == ["Daniel Okafor", "Maria Lopez"]
-    assert {d["name"]: d["stage"] for d in detail["deals"]} == {"Website redesign": "proposal", "ERP rollout": "new", "Old win": "won"}
+    assert {d["name"]: d["stage"] for d in detail["deals"]} == {
+        "Website redesign": "proposal",
+        "ERP rollout": "new",
+        "Old win": "won",
+    }
 
 
 def test_industries_in_use(client):
@@ -54,8 +62,14 @@ def test_industries_in_use(client):
 
 def test_contact_add_read_edit_list(client, conn_for):
     org = new_org(client)
-    contact = new_contact(client, organization_id=org["id"], email="maria.lopez@northwind.example", job_title="Head of Operations")
-    assert (contact["status"], contact["organization_name"], contact["last_activity"]) == ("lead", "Northwind Traders", None)
+    contact = new_contact(
+        client, organization_id=org["id"], email="maria.lopez@northwind.example", job_title="Head of Operations"
+    )
+    assert (contact["status"], contact["organization_name"], contact["last_activity"]) == (
+        "lead",
+        "Northwind Traders",
+        None,
+    )
 
     edited = client.patch(f"/api/contacts/{contact['id']}", json={"status": "customer", "organization_id": None}).json()
     assert (edited["status"], edited["organization_id"], edited["organization_name"]) == ("customer", None, None)
@@ -69,7 +83,15 @@ def test_contact_add_read_edit_list(client, conn_for):
 def test_contact_last_activity_is_the_newest_timeline_entry(client, conn_for):
     org = new_org(client)
     contact = new_contact(client, organization_id=org["id"])
-    client.post("/api/activities", json={"contact_id": contact["id"], "type": "call", "description": "Called", "occurred_at": "2026-06-01T10:00:00Z"})
+    client.post(
+        "/api/activities",
+        json={
+            "contact_id": contact["id"],
+            "type": "call",
+            "description": "Called",
+            "occurred_at": "2026-06-01T10:00:00Z",
+        },
+    )
     row = next(c for c in client.get("/api/contacts").json() if c["id"] == contact["id"])
     assert row["last_activity"] == "2026-06-01T10:00:00Z"
     # A deal they're the main contact on brings its "Created in" entry, which is newer.
@@ -84,7 +106,9 @@ def test_deal_add_read_edit_list(client):
     assert (deal["stage"], deal["probability"], deal["value"], deal["expected"]) == ("qualified", 25, 48000.5, 12000.13)
     assert (deal["organization_name"], deal["main_contact_name"], deal["late"]) == ("Northwind Traders", None, False)
 
-    edited = client.patch(f"/api/deals/{deal['id']}", json={"name": "Website rebuild", "close_date": "2026-06-10"}).json()
+    edited = client.patch(
+        f"/api/deals/{deal['id']}", json={"name": "Website rebuild", "close_date": "2026-06-10"}
+    ).json()
     assert (edited["name"], edited["late"]) == ("Website rebuild", True)
     assert client.get(f"/api/deals/{deal['id']}").json()["name"] == "Website rebuild"
     assert [d["id"] for d in client.get("/api/deals").json()] == [deal["id"]]
@@ -92,7 +116,9 @@ def test_deal_add_read_edit_list(client):
 
 def test_a_deal_added_at_won_gets_todays_close_date_and_a_created_entry(client):
     org = new_org(client)
-    response = client.post("/api/deals", json={"name": "Quick win", "organization_id": org["id"], "value": 5000, "stage": "won"})
+    response = client.post(
+        "/api/deals", json={"name": "Quick win", "organization_id": org["id"], "value": 5000, "stage": "won"}
+    )
     deal = response.json()
     assert (deal["close_date"], deal["probability"], deal["expected"]) == ("2026-06-17", 100, None)
     entries = client.get(f"/api/deals/{deal['id']}/timeline").json()["entries"]
@@ -111,7 +137,9 @@ def test_deal_edit_changing_stage_follows_the_rules(client):
 def test_deal_edit_typed_values_win_over_the_stage_rules(client):
     org = new_org(client)
     deal = new_deal(client, org["id"], stage="proposal")
-    edited = client.patch(f"/api/deals/{deal['id']}", json={"stage": "won", "probability": 90, "close_date": "2026-06-02"}).json()
+    edited = client.patch(
+        f"/api/deals/{deal['id']}", json={"stage": "won", "probability": 90, "close_date": "2026-06-02"}
+    ).json()
     assert (edited["probability"], edited["close_date"]) == (90, "2026-06-02")
 
 
@@ -131,7 +159,9 @@ def test_missing_records_are_404_in_plain_words(client):
         assert response.json() == {"detail": f"This {kind} no longer exists."}
         assert client.patch(f"/api/{path}/999", json={"name": "X"}).status_code == 404
         assert client.delete(f"/api/{path}/999").status_code == 404
-    assert client.patch("/api/activities/999", json={"description": "X"}).json() == {"detail": "This activity no longer exists."}
+    assert client.patch("/api/activities/999", json={"description": "X"}).json() == {
+        "detail": "This activity no longer exists."
+    }
 
 
 def test_a_deleted_id_is_never_reused(client):
@@ -147,7 +177,13 @@ def test_activity_add_edit_and_tick(client):
     deal = new_deal(client, org["id"])
     response = client.post(
         "/api/activities",
-        json={"deal_id": deal["id"], "type": "email", "description": "Sent the proposal", "occurred_at": "2026-06-16T15:05:00+02:00", "follow_up_date": "2026-06-20"},
+        json={
+            "deal_id": deal["id"],
+            "type": "email",
+            "description": "Sent the proposal",
+            "occurred_at": "2026-06-16T15:05:00+02:00",
+            "follow_up_date": "2026-06-20",
+        },
     )
     activity = response.json()
     assert response.status_code == 201
@@ -155,14 +191,22 @@ def test_activity_add_edit_and_tick(client):
     assert (activity["follow_up_date"], activity["follow_up_done"]) == ("2026-06-20", False)
     ticked = client.patch(f"/api/activities/{activity['id']}", json={"follow_up_done": True}).json()
     assert ticked["follow_up_done"] is True
-    edited = client.patch(f"/api/activities/{activity['id']}", json={"description": "Sent the revised proposal", "type": "call"}).json()
-    assert (edited["description"], edited["type"], edited["deal_id"]) == ("Sent the revised proposal", "call", deal["id"])
+    edited = client.patch(
+        f"/api/activities/{activity['id']}", json={"description": "Sent the revised proposal", "type": "call"}
+    ).json()
+    assert (edited["description"], edited["type"], edited["deal_id"]) == (
+        "Sent the revised proposal",
+        "call",
+        deal["id"],
+    )
 
 
 def test_an_activitys_contact_or_deal_cant_be_changed(client):
     org = new_org(client)
     deal = new_deal(client, org["id"])
-    activity = client.post("/api/activities", json={"deal_id": deal["id"], "description": "Note", "occurred_at": "2026-06-16T10:00:00Z"}).json()
+    activity = client.post(
+        "/api/activities", json={"deal_id": deal["id"], "description": "Note", "occurred_at": "2026-06-16T10:00:00Z"}
+    ).json()
     response = client.patch(f"/api/activities/{activity['id']}", json={"deal_id": 5})
     assert response.status_code == 422
 
@@ -180,7 +224,9 @@ def test_pipeline_groups_deals_by_stage_in_position_order(client):
 
 
 def test_activity_needs_an_existing_parent(client, conn_for):
-    response = client.post("/api/activities", json={"contact_id": 999, "description": "Note", "occurred_at": "2026-06-16T10:00:00Z"})
+    response = client.post(
+        "/api/activities", json={"contact_id": 999, "description": "Note", "occurred_at": "2026-06-16T10:00:00Z"}
+    )
     assert response.status_code == 404
     with conn_for(client) as conn:
         assert conn.execute(activities.select()).first() is None

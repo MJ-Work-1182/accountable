@@ -27,11 +27,36 @@ const columns: TableColumn<ContactRow>[] = [
       </Link>
     ),
   },
-  { id: "status", header: "Status", sortValue: (c) => STATUS_ORDER[c.status], cell: (c) => <StatusChip status={c.status} /> },
-  { id: "organization", header: "Organization", sortValue: (c) => c.organization_name, cell: (c) => c.organization_name },
+  {
+    id: "status",
+    header: "Status",
+    sortValue: (c) => STATUS_ORDER[c.status],
+    cell: (c) => <StatusChip status={c.status} />,
+  },
+  {
+    id: "organization",
+    header: "Organization",
+    sortValue: (c) => c.organization_name,
+    cell: (c) => c.organization_name,
+  },
   { id: "job_title", header: "Job title", sortValue: (c) => c.job_title, cell: (c) => c.job_title },
-  { id: "email", header: "Email", sortValue: (c) => c.email, cell: (c) => (c.email ? <span className="truncate" title={c.email}>{c.email}</span> : null) },
-  { id: "phone", header: "Phone", sortValue: (c) => c.phone, cell: (c) => (c.phone ? <span className="mono">{c.phone}</span> : null) },
+  {
+    id: "email",
+    header: "Email",
+    sortValue: (c) => c.email,
+    cell: (c) =>
+      c.email ? (
+        <span className="truncate" title={c.email}>
+          {c.email}
+        </span>
+      ) : null,
+  },
+  {
+    id: "phone",
+    header: "Phone",
+    sortValue: (c) => c.phone,
+    cell: (c) => (c.phone ? <span className="mono">{c.phone}</span> : null),
+  },
   {
     id: "last_activity",
     header: "Last activity",
@@ -50,7 +75,15 @@ export function ContactsPage() {
   const all = contacts.data;
   const rows = useMemo(() => (all && status ? all.filter((c) => c.status === status) : all), [all, status]);
   const searchText = useMemo(
-    () => makeHaystacks(all ?? [], (c) => [c.name, STATUS_LABELS[c.status], c.organization_name, c.job_title, c.email, c.phone]),
+    () =>
+      makeHaystacks(all ?? [], (c) => [
+        c.name,
+        STATUS_LABELS[c.status],
+        c.organization_name,
+        c.job_title,
+        c.email,
+        c.phone,
+      ]),
     [all],
   );
   const counts = useMemo(() => {
@@ -72,7 +105,13 @@ export function ContactsPage() {
   const filters = (
     <div className={ui.segments} role="group" aria-label="Status">
       {([null, ...STATUSES] as (Status | null)[]).map((s) => (
-        <button key={s ?? "all"} type="button" className={ui.segment} aria-pressed={status === s} onClick={() => setStatus(s)}>
+        <button
+          key={s ?? "all"}
+          type="button"
+          className={ui.segment}
+          aria-pressed={status === s}
+          onClick={() => setStatus(s)}
+        >
           {s ? STATUS_LABELS[s] : "All"}
           <span className={ui.count}>{counts[s ?? "all"]}</span>
         </button>

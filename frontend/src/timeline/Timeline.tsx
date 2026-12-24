@@ -29,7 +29,9 @@ export function Timeline({ kind, id }: { kind: "contact" | "deal"; id: number })
           old
             ? {
                 ...old,
-                entries: old.entries.map((e) => (e.kind === "activity" && e.id === entry.id ? { ...e, follow_up_done: value } : e)),
+                entries: old.entries.map((e) =>
+                  e.kind === "activity" && e.id === entry.id ? { ...e, follow_up_done: value } : e,
+                ),
               }
             : old,
         );
@@ -58,7 +60,13 @@ export function Timeline({ kind, id }: { kind: "contact" | "deal"; id: number })
           <>
             <ol className={styles.entries}>
               {timeline.data.entries.map((entry) => (
-                <TimelineEntry key={`${entry.kind}-${entry.id}`} entry={entry} today={today} showDeal={kind === "contact"} onTick={onTick} />
+                <TimelineEntry
+                  key={`${entry.kind}-${entry.id}`}
+                  entry={entry}
+                  today={today}
+                  showDeal={kind === "contact"}
+                  onTick={onTick}
+                />
               ))}
             </ol>
             {timeline.data.has_more && (

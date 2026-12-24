@@ -86,7 +86,11 @@ function OrganizationView({ org }: { org: Organization }) {
           <section className={ui.panel} aria-label="Contacts">
             <div className={styles.listHeader}>
               <h2 className={ui.panelHeading}>Contacts</h2>
-              <button type="button" className={`${ui.button} ${ui.small}`} onClick={() => openForm({ kind: "contact", defaults: { organization_id: org.id } })}>
+              <button
+                type="button"
+                className={`${ui.button} ${ui.small}`}
+                onClick={() => openForm({ kind: "contact", defaults: { organization_id: org.id } })}
+              >
                 <Plus size={14} aria-hidden="true" />
                 Add contact
               </button>
@@ -111,7 +115,11 @@ function OrganizationView({ org }: { org: Organization }) {
           <section className={ui.panel} aria-label="Deals">
             <div className={styles.listHeader}>
               <h2 className={ui.panelHeading}>Deals</h2>
-              <button type="button" className={`${ui.button} ${ui.small}`} onClick={() => openForm({ kind: "deal", defaults: { organization_id: org.id } })}>
+              <button
+                type="button"
+                className={`${ui.button} ${ui.small}`}
+                onClick={() => openForm({ kind: "deal", defaults: { organization_id: org.id } })}
+              >
                 <Plus size={14} aria-hidden="true" />
                 Add deal
               </button>

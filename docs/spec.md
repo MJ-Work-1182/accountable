@@ -301,7 +301,10 @@ scripts/
   servers.mjs                     starts the backend and Vite, shared by dev.mjs and the end-to-end tests
   dev.mjs                         npm run dev
   seed.mjs                        npm run seed, with the yes prompt
-  test.mjs                        npm test: type checks, pytest, Vitest, Playwright
+  steps.mjs                       runs a list of steps, then a pass/fail summary, for test.mjs and check.mjs
+  test.mjs                        npm test: type checks (tsc, ty), pytest and Vitest with coverage, Playwright
+  check.mjs                       npm run check: formatting, lint, complexity, secrets scan, then npm test
+  gitleaks.mjs                    the secrets scan, with a pinned gitleaks downloaded once and checked
 backend/accountable/
   main.py                         app, trusted hosts, JSON-only check, error handlers, routers, startup seeding
   db.py                           engine, foreign keys on, write lock, database path, create tables
@@ -739,7 +742,10 @@ The figures in the mockups are examples, and the app's sample data follows M1 to
 | Command | What it does |
 |---|---|
 | `npm run dev` | Sets up if needed, starts the app and prints its address |
-| `npm test` | Sets up if needed, runs the type checks and every test, and fails if any fail |
+| `npm test` | Sets up if needed, runs the type checks and every test, with at least 80% unit test coverage, and fails if any fail |
+| `npm run check` | Formatting, lint and complexity (Prettier, ESLint, ruff), a gitleaks secrets scan, then everything `npm test` runs. Fails if any step fails |
+| `npm run check:quick` | The same, without the end-to-end tests |
+| `npm run format` | Fixes the formatting (Prettier and ruff format) |
 | `npm run seed` | Resets to the sample data, after asking |
 
 `npm run dev` can't depend on any npm package, because on the first run none are installed. So `scripts/dev.mjs` uses only what comes with Node:
@@ -774,7 +780,9 @@ There's no sign-in, so the app relies on being reachable only from this computer
 
 ## Testing
 
-`npm test` runs the TypeScript type checks for the frontend and the end-to-end tests (Vite doesn't check types), then pytest, Vitest and Playwright, using databases of their own. Every step runs even if an earlier one fails, it prints a pass or fail summary, and it exits non-zero if any test fails. Vitest and Playwright fail on a stray `.only`.
+`npm test` runs the TypeScript type checks for the frontend and the end-to-end tests (Vite doesn't check types) and ty for the backend, then pytest, Vitest and Playwright, using databases of their own. pytest (statements and branches together) and Vitest (each of statements, branches, functions and lines) fail under 80% unit test coverage. Every step runs even if an earlier one fails, it prints a pass or fail summary, and it exits non-zero if any test fails. Vitest and Playwright fail on a stray `.only`.
+
+`npm run check` runs Prettier and ESLint (TypeScript, React Hooks and jsx-a11y recommended rules, no warnings allowed) on `frontend/`, ruff format and ruff check on `backend/` and `e2e/`, a maximum cyclomatic complexity of 15 per function (ESLint's `complexity`, ruff's C901), and gitleaks over every commit and over the working copy minus what git ignores (so `.env` can hold real secrets), then everything `npm test` runs. `npm run check:quick` leaves out Playwright. ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so the `frontend` workspace keeps TypeScript 6.0 for typescript-eslint while tsc runs TypeScript 7.
 
 **Backend (pytest)**, each test on a fresh temporary database:
 

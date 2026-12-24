@@ -67,7 +67,12 @@ export const TimelineEntry = memo(function TimelineEntry({ entry, today, showDea
       </div>
       {entry.editable ? (
         <div className={styles.entryActions}>
-          <button type="button" className={ui.iconButton} aria-label={`Edit ${typeLabel.toLowerCase()}: ${entry.description}`} onClick={() => openForm({ kind: "activity", entry })}>
+          <button
+            type="button"
+            className={ui.iconButton}
+            aria-label={`Edit ${typeLabel.toLowerCase()}: ${entry.description}`}
+            onClick={() => openForm({ kind: "activity", entry })}
+          >
             <Pencil size={15} aria-hidden="true" />
           </button>
           <button

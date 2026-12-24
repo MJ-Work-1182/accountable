@@ -7,7 +7,7 @@ test.beforeEach(async ({ servers }) => {
 });
 
 const column = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
-const cards = (page: Page, name: string) => column(page, name).locator("li[data-deal-id]");
+const cards = (page: Page, name: string) => column(page, name).locator("[data-deal-id]");
 const cardNamed = (page: Page, columnName: string, dealName: string) =>
   cards(page, columnName).filter({ has: page.getByText(dealName, { exact: true }) });
 
@@ -148,10 +148,12 @@ test("Add deal in a column starts at that stage and the deal goes to the top", a
 
 test("late cards stand out", async ({ page }) => {
   await open(page, "/pipeline");
-  const late = page.locator("li[data-deal-id]").filter({ has: page.getByText("Late", { exact: true }) });
+  const late = page.locator("[data-deal-id]").filter({ has: page.getByText("Late", { exact: true }) });
+  // Wait for the board's cards to arrive before counting them.
+  await expect(late.first()).toBeVisible();
   expect(await late.count()).toBeGreaterThan(0);
   await expect(late.first()).toHaveCSS("background-color", "rgb(253, 236, 241)");
-  const onTime = page.locator("li[data-deal-id]").filter({ hasNot: page.getByText("Late", { exact: true }) });
+  const onTime = page.locator("[data-deal-id]").filter({ hasNot: page.getByText("Late", { exact: true }) });
   await expect(onTime.first()).toHaveCSS("background-color", "rgb(255, 255, 255)");
 });
 

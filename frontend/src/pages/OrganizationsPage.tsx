@@ -41,10 +41,33 @@ const columns: TableColumn<OrganizationRow>[] = [
     ),
   },
   { id: "industry", header: "Industry", sortValue: (o) => o.industry, cell: (o) => o.industry },
-  { id: "website", header: "Website", sortValue: (o) => o.website, cell: (o) => (o.website ? <WebsiteLink url={o.website} truncate /> : null) },
-  { id: "contacts", header: "Contacts", align: "right", sortValue: (o) => o.contact_count, cell: (o) => o.contact_count },
-  { id: "open_deals", header: "Open deals", align: "right", sortValue: (o) => o.open_deal_count, cell: (o) => o.open_deal_count },
-  { id: "open_value", header: "Open value", align: "right", sortValue: (o) => cents(o.open_value), cell: (o) => <Money dollars={o.open_value} /> },
+  {
+    id: "website",
+    header: "Website",
+    sortValue: (o) => o.website,
+    cell: (o) => (o.website ? <WebsiteLink url={o.website} truncate /> : null),
+  },
+  {
+    id: "contacts",
+    header: "Contacts",
+    align: "right",
+    sortValue: (o) => o.contact_count,
+    cell: (o) => o.contact_count,
+  },
+  {
+    id: "open_deals",
+    header: "Open deals",
+    align: "right",
+    sortValue: (o) => o.open_deal_count,
+    cell: (o) => o.open_deal_count,
+  },
+  {
+    id: "open_value",
+    header: "Open value",
+    align: "right",
+    sortValue: (o) => cents(o.open_value),
+    cell: (o) => <Money dollars={o.open_value} />,
+  },
 ];
 
 export function OrganizationsPage() {
@@ -59,7 +82,11 @@ export function OrganizationsPage() {
       <header className={ui.pageHeader}>
         <h1 className={ui.pageTitle}>Organizations</h1>
         <div className={ui.end}>
-          <button type="button" className={`${ui.button} ${ui.primary}`} onClick={() => openForm({ kind: "organization" })}>
+          <button
+            type="button"
+            className={`${ui.button} ${ui.primary}`}
+            onClick={() => openForm({ kind: "organization" })}
+          >
             <Plus size={16} aria-hidden="true" />
             Add organization
           </button>

@@ -14,7 +14,12 @@ def test_deal_timeline_newest_first_with_kinds(client):
     log(client, "Newest note", deal_id=deal["id"], occurred_at="2026-06-17T11:00:00Z", follow_up_date="2026-06-20")
     client.post(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "index": 0})
     timeline = entries(client, f"/api/deals/{deal['id']}/timeline")
-    assert [e["description"] for e in timeline] == ["Newest note", "Moved from New to Qualified", "Created in New", "Older call"]
+    assert [e["description"] for e in timeline] == [
+        "Newest note",
+        "Moved from New to Qualified",
+        "Created in New",
+        "Older call",
+    ]
     assert [e["editable"] for e in timeline] == [True, False, False, True]
     assert timeline[0]["kind"] == "activity" and timeline[1]["kind"] == "stage_change"
     assert (timeline[0]["follow_up_date"], timeline[0]["follow_up_done"]) == ("2026-06-20", False)
@@ -44,7 +49,10 @@ def test_entries_move_when_a_deals_main_contact_changes(client):
     log(client, "Deal call", deal_id=deal["id"])
     client.patch(f"/api/deals/{deal['id']}", json={"main_contact_id": daniel["id"]})
     assert entries(client, f"/api/contacts/{maria['id']}/timeline") == []
-    assert [e["description"] for e in entries(client, f"/api/contacts/{daniel['id']}/timeline")] == ["Created in New", "Deal call"]
+    assert [e["description"] for e in entries(client, f"/api/contacts/{daniel['id']}/timeline")] == [
+        "Created in New",
+        "Deal call",
+    ]
 
 
 def test_limit_and_offset(client):

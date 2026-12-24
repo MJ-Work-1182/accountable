@@ -10,7 +10,15 @@ import { organizationBody, OrganizationFields, organizationSchema, type Organiza
 import { FormError, useSave } from "./shared";
 
 /** F3: a small form over the current one, which then selects the new organization. */
-export function AddOrganizationForm({ name, onSaved, onClose }: { name: string; onSaved: (org: OrganizationRow) => void; onClose: () => void }) {
+export function AddOrganizationForm({
+  name,
+  onSaved,
+  onClose,
+}: {
+  name: string;
+  onSaved: (org: OrganizationRow) => void;
+  onClose: () => void;
+}) {
   const industries = useIndustries();
   const form = useForm<OrganizationValues>({
     resolver: zodResolver(organizationSchema),

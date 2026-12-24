@@ -45,7 +45,13 @@ export function DashboardPage() {
 
   const data = dashboard.data;
   const open = (items: FollowUp[]) => items.filter((f) => !ticked.has(f.id));
-  const groups = data ? { overdue: open(data.follow_ups.overdue), upcoming: open(data.follow_ups.upcoming), later: open(data.follow_ups.later) } : null;
+  const groups = data
+    ? {
+        overdue: open(data.follow_ups.overdue),
+        upcoming: open(data.follow_ups.upcoming),
+        later: open(data.follow_ups.later),
+      }
+    : null;
 
   return (
     <div className={styles.layout}>
@@ -67,7 +73,12 @@ export function DashboardPage() {
         )}
       </main>
       {data && groups && (
-        <SidePane open={paneOpen} onOpenChange={setPaneOpen} overdue={groups.overdue.length} upcoming={groups.upcoming.length}>
+        <SidePane
+          open={paneOpen}
+          onOpenChange={setPaneOpen}
+          overdue={groups.overdue.length}
+          upcoming={groups.upcoming.length}
+        >
           <FollowUps groups={groups} today={today} onTick={tick} />
           <RecentActivity entries={data.recent} today={today} />
         </SidePane>

@@ -5,7 +5,6 @@ import ContactForm from "../forms/ContactForm";
 import DealForm from "../forms/DealForm";
 import OrganizationForm from "../forms/OrganizationForm";
 
-
 export type FormRequest =
   | { kind: "organization"; id?: number }
   | { kind: "contact"; id?: number; defaults?: { organization_id?: number } }
@@ -38,8 +37,12 @@ export function FormProvider({ children }: { children: ReactNode }) {
       {request && (
         <>
           {request.kind === "organization" && <OrganizationForm key={version} id={request.id} onClose={close} />}
-          {request.kind === "contact" && <ContactForm key={version} id={request.id} defaults={request.defaults} onClose={close} />}
-          {request.kind === "deal" && <DealForm key={version} id={request.id} defaults={request.defaults} onClose={close} />}
+          {request.kind === "contact" && (
+            <ContactForm key={version} id={request.id} defaults={request.defaults} onClose={close} />
+          )}
+          {request.kind === "deal" && (
+            <DealForm key={version} id={request.id} defaults={request.defaults} onClose={close} />
+          )}
           {request.kind === "activity" && <ActivityForm key={version} entry={request.entry} onClose={close} />}
         </>
       )}

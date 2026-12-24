@@ -27,12 +27,39 @@ const columns: TableColumn<DealRow>[] = [
       </Link>
     ),
   },
-  { id: "organization", header: "Organization", sortValue: (d) => d.organization_name, cell: (d) => d.organization_name },
-  { id: "main_contact", header: "Main contact", sortValue: (d) => d.main_contact_name, cell: (d) => d.main_contact_name },
+  {
+    id: "organization",
+    header: "Organization",
+    sortValue: (d) => d.organization_name,
+    cell: (d) => d.organization_name,
+  },
+  {
+    id: "main_contact",
+    header: "Main contact",
+    sortValue: (d) => d.main_contact_name,
+    cell: (d) => d.main_contact_name,
+  },
   // The Stage column sorts in pipeline order.
-  { id: "stage", header: "Stage", sortValue: (d) => STAGES.indexOf(d.stage), cell: (d) => <StageChip stage={d.stage} /> },
-  { id: "value", header: "Value", align: "right", sortValue: (d) => cents(d.value), cell: (d) => <Money dollars={d.value} /> },
-  { id: "probability", header: "Probability", align: "right", sortValue: (d) => d.probability, cell: (d) => `${d.probability}%` },
+  {
+    id: "stage",
+    header: "Stage",
+    sortValue: (d) => STAGES.indexOf(d.stage),
+    cell: (d) => <StageChip stage={d.stage} />,
+  },
+  {
+    id: "value",
+    header: "Value",
+    align: "right",
+    sortValue: (d) => cents(d.value),
+    cell: (d) => <Money dollars={d.value} />,
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    align: "right",
+    sortValue: (d) => d.probability,
+    cell: (d) => `${d.probability}%`,
+  },
   {
     id: "expected",
     header: "Expected revenue",

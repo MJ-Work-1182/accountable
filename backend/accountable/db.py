@@ -7,11 +7,11 @@ changing this file, not searching through the queries.
 import os
 import sqlite3
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import Connection, Engine, create_engine, event
+from sqlalchemy import Connection, Engine, Insert, create_engine, event
 
 from accountable.tables import metadata
 
@@ -58,24 +58,31 @@ def make_engine(path: Path) -> Engine:
 
 
 @contextmanager
-def read(engine: Engine) -> Iterator[Connection]:
-    with engine.connect() as conn:
-        with conn.begin():
-            yield conn
+def read(engine: Engine) -> Generator[Connection]:
+    with engine.connect() as conn, conn.begin():
+        yield conn
 
 
 @contextmanager
-def write(engine: Engine) -> Iterator[Connection]:
+def write(engine: Engine) -> Generator[Connection]:
     """One transaction for a write. Everything in it happens, or nothing does."""
-    with _write_lock:
-        with engine.connect().execution_options(write=True) as conn:
-            with conn.begin():
-                yield conn
+    with _write_lock, engine.connect().execution_options(write=True) as conn, conn.begin():
+        yield conn
+
+
+def insert_one(conn: Connection, statement: Insert) -> int:
+    """Inserts one row and returns its new id."""
+    primary_key = conn.execute(statement).inserted_primary_key
+    if primary_key is None:
+        raise RuntimeError(f"Inserting into {statement.table} didn't return the new row's id.")
+    return primary_key[0]
 
 
 def foreign_keys_on(engine: Engine) -> bool:
     with engine.connect() as conn:
         raw = conn.connection.dbapi_connection
+        if raw is None:
+            raise RuntimeError("Can't check foreign keys: the database connection is closed.")
         return bool(raw.getconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY))
 
 

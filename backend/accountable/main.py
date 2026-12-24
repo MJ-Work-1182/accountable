@@ -23,7 +23,18 @@ async def lifespan(app: FastAPI):
     app.state.engine.dispose()
 
 
-app = FastAPI(title="Accountable", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app = FastAPI(
+    title="Accountable",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+    lifespan=lifespan,
+    exception_handlers={
+        RequestValidationError: validation_error_handler,
+        HTTPException: http_error_handler,
+        Exception: unexpected_error_handler,
+    },
+)
 
 # There's no sign-in, so the app relies on being reachable only from this computer.
 # No CORS middleware is added on purpose: other websites get no cross-origin access.
@@ -41,10 +52,6 @@ async def json_only(request: Request, call_next):
 
 # Added last, so it runs first: a request naming any other host is refused before anything else.
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
-
-app.add_exception_handler(RequestValidationError, validation_error_handler)
-app.add_exception_handler(HTTPException, http_error_handler)
-app.add_exception_handler(Exception, unexpected_error_handler)
 
 # Every route sits under one router, so sign-in can later be one check in one place.
 api = APIRouter(prefix="/api")

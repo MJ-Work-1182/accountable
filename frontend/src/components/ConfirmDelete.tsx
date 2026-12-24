@@ -26,7 +26,12 @@ export function useDelete() {
   return value;
 }
 
-const NOUNS: Record<DeleteKind, string> = { organization: "organization", contact: "contact", deal: "deal", activity: "activity" };
+const NOUNS: Record<DeleteKind, string> = {
+  organization: "organization",
+  contact: "contact",
+  deal: "deal",
+  activity: "activity",
+};
 const PATHS: Record<DeleteKind, string> = { ...RECORD_PATHS, activity: "activities" };
 
 export function DeleteProvider({ children }: { children: ReactNode }) {
@@ -90,7 +95,9 @@ function ConfirmDelete({ request, onClose }: { request: DeleteRequest; onClose: 
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content className={styles.dialog} role="alertdialog">
-          <Dialog.Title className={styles.title}>{canDelete || !message ? label : `This ${noun} can't be deleted`}</Dialog.Title>
+          <Dialog.Title className={styles.title}>
+            {canDelete || !message ? label : `This ${noun} can't be deleted`}
+          </Dialog.Title>
           <Dialog.Description className={styles.message}>{message ?? "Checking what this affects…"}</Dialog.Description>
           {error && (
             <p className={ui.error} role="alert">

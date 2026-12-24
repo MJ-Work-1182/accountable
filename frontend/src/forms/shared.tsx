@@ -38,7 +38,11 @@ export function Field({
 
 /** Props that tie an input to its label and error message. */
 export function described(id: string, error?: string) {
-  return { id, "aria-invalid": error ? true : undefined, "aria-describedby": error ? `${id}-error` : undefined } as const;
+  return {
+    id,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${id}-error` : undefined,
+  } as const;
 }
 
 /**
@@ -64,10 +68,16 @@ export function useSave<T extends FieldValues>(noun: string, setError: UseFormSe
       void queryClient.invalidateQueries();
     } catch (error) {
       const fields = error instanceof ApiError ? Object.entries(error.fields) : [];
-      fields.forEach(([field, message], index) => setError(field as Path<T>, { type: "server", message }, { shouldFocus: index === 0 }));
+      fields.forEach(([field, message], index) =>
+        setError(field as Path<T>, { type: "server", message }, { shouldFocus: index === 0 }),
+      );
       if (fields.length === 0) {
         const reason = error instanceof ApiError && error.status !== 500 ? ` ${error.message}` : "";
-        setFormError(error instanceof ConnectionLost ? `Couldn't save the ${noun}. ${error.message}` : `Couldn't save the ${noun}.${reason || " Try again."}`);
+        setFormError(
+          error instanceof ConnectionLost
+            ? `Couldn't save the ${noun}. ${error.message}`
+            : `Couldn't save the ${noun}.${reason || " Try again."}`,
+        );
       }
     } finally {
       busy.current = false;

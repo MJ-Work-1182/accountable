@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { Activity } from "../api/types";
@@ -26,7 +26,7 @@ export function LogActivity({ kind, id }: { kind: "contact" | "deal"; id: number
   const [formError, setFormError] = useState<string | null>(null);
   const prefix = `log-${kind}`;
 
-  const onSubmit = form.handleSubmit(async (values) => {
+  async function log(values: ActivityValues) {
     if (busy.current) return;
     busy.current = true;
     setSaving(true);
@@ -39,26 +39,45 @@ export function LogActivity({ kind, id }: { kind: "contact" | "deal"; id: number
     } catch (error) {
       const fields = error instanceof ApiError ? Object.entries(error.fields) : [];
       fields.forEach(([field, message]) => setError(field as keyof ActivityValues, { type: "server", message }));
-      if (!fields.length) setFormError(`Couldn't log the activity. ${error instanceof ApiError ? error.message : "Try again."}`);
+      if (!fields.length)
+        setFormError(`Couldn't log the activity. ${error instanceof ApiError ? error.message : "Try again."}`);
     } finally {
       busy.current = false;
       setSaving(false);
     }
-  });
+  }
+
+  // Wrapped at submit time, not during render, because `log` reads a ref.
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => form.handleSubmit(log)(event);
 
   return (
     <form className={styles.log} onSubmit={onSubmit} noValidate aria-label="Log activity">
       <FormError message={formError} />
       <TypePicker control={control} idPrefix={prefix} />
       <Field id={`${prefix}-description`} label="What happened?" error={errors.description?.message}>
-        <textarea className={ui.input} rows={2} {...described(`${prefix}-description`, errors.description?.message)} {...register("description")} />
+        <textarea
+          className={ui.input}
+          rows={2}
+          {...described(`${prefix}-description`, errors.description?.message)}
+          {...register("description")}
+        />
       </Field>
       <div className={styles.logRow}>
         <Field id={`${prefix}-when`} label="When" error={errors.occurred_at?.message}>
-          <input className={`${ui.input} mono`} type="datetime-local" {...described(`${prefix}-when`, errors.occurred_at?.message)} {...register("occurred_at")} />
+          <input
+            className={`${ui.input} mono`}
+            type="datetime-local"
+            {...described(`${prefix}-when`, errors.occurred_at?.message)}
+            {...register("occurred_at")}
+          />
         </Field>
         <Field id={`${prefix}-follow-up`} label="Follow up" hint="optional">
-          <input className={`${ui.input} mono`} type="date" {...described(`${prefix}-follow-up`)} {...register("follow_up_date")} />
+          <input
+            className={`${ui.input} mono`}
+            type="date"
+            {...described(`${prefix}-follow-up`)}
+            {...register("follow_up_date")}
+          />
         </Field>
         <div className={styles.grow} />
         <button type="submit" className={`${ui.button} ${ui.primary}`} disabled={saving}>

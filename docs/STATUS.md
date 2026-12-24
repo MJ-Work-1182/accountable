@@ -21,7 +21,7 @@ The first time, it downloads what it needs, which takes a minute or two and need
 
 **To back up your data,** stop the app, then copy the file `data/accountable.db` somewhere safe. To restore, stop the app and copy it back.
 
-**To check everything works,** run `npm test`.
+**To check everything works,** run `npm run check`.
 
 ## Progress
 
@@ -47,6 +47,7 @@ The first time, it downloads what it needs, which takes a minute or two and need
 - Done: `npm test` now runs every step even when an earlier one fails, prints a pass/fail summary and exits non-zero if any test fails (checked with a deliberately failing test). Vitest, like Playwright, now fails on a stray `.only`. `AGENTS.md` says to run `npm test` and fix failures before calling work finished.
 - Done: compared the running app with mockup 4 in Playwright (dashboard open and folded, and the pipeline). Layout, colours and type match; the figures differ only because the sample data is dated from today. Two fixes: the follow-ups pane now shows the first 4 overdue and the first 3 for the next 7 days, as the mockup does, with **Show N more** for the rest (group counts stay whole), so Recent activity stays in view; and the revenue chart's axis now uses round steps with room above the top month ($0, $100k, $200k), with grid lines only at those steps. Tested by `revenueAxis.test.ts`, `dashboard.spec.ts` and `start.spec.ts`. Folded, the mockup's charts grow taller because its SVGs scale; the spec keeps chart text at fixed sizes, so the app only widens them.
 - Done: docs reorganized for future changes. `intent.md` and `plan.md` moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement, who uses it and what isn't in it yet, and matches what was built (pane counts, JSON errors, working offline, the repo layout). `AGENTS.md` says to read the spec first and only the current branch's change folder, and `docs/review.md` flags code the spec doesn't describe. `AGENTS.md` also points to `docs/STANDARDS.md`, and the review checks changes against it.
+- Done: `npm run check`, on the `harness` branch. It runs Prettier and ESLint (TypeScript, React Hooks and jsx-a11y recommended rules, no warnings) on the frontend, ruff format and ruff check on the backend, a complexity limit of 15 per function, a gitleaks scan of every commit and of the working copy minus what git ignores, then `npm test`, which now also runs ty and needs 80% unit test coverage. `npm run check:quick` skips Playwright and `npm run format` fixes formatting. `AGENTS.md` says to run `npm run check`. What the checks found was fixed without loosening any rule: FastAPI dependencies use `Annotated`, inserts go through `db.insert_one`, long functions were split, React Hook Form's `watch` became `useWatch`, pipeline cards are buttons inside list items so each column is a real list, and the record picker is announced as a combobox. A flaky wait in `pipeline.spec.ts` was fixed and the unused `useWrite` removed. 221 new Vitest tests took frontend coverage from 35% to 98% of statements (94% of branches); backend coverage is 95%. `.gitattributes` keeps files LF so Prettier passes on Windows. `npm run check` passes: pytest 191, Vitest 338, Playwright 68.
 
 ## Review findings (23 Dec 2026)
 

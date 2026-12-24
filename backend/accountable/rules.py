@@ -82,7 +82,9 @@ def column_ids(conn: Connection, stage: str, leave_out: int | None = None) -> li
 
 def renumber(conn: Connection, stage: str, ids: list[int]) -> None:
     """Numbers a column from 0 with no gaps, touching only the rows whose place changed."""
-    current = {row.id: row.position for row in conn.execute(select(deals.c.id, deals.c.position).where(deals.c.stage == stage))}
+    current = {
+        row.id: row.position for row in conn.execute(select(deals.c.id, deals.c.position).where(deals.c.stage == stage))
+    }
     for position, deal_id in enumerate(ids):
         if current.get(deal_id) != position:
             conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position))
@@ -98,7 +100,9 @@ def place_in_column(conn: Connection, deal_id: int, stage: str, index: int) -> l
 
 
 def record_stage_change(conn: Connection, deal_id: int, from_stage: str | None, to_stage: str, now: datetime) -> None:
-    conn.execute(stage_changes.insert().values(deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=now))
+    conn.execute(
+        stage_changes.insert().values(deal_id=deal_id, from_stage=from_stage, to_stage=to_stage, changed_at=now)
+    )
 
 
 def apply_stage_change(

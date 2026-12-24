@@ -15,4 +15,6 @@ def test_expected_cents(case):
 
 @pytest.mark.parametrize("total", CASES["totals"])
 def test_rounded_per_deal_then_added(total):
-    assert sum(rules.expected_cents(d["value_cents"], d["probability"]) for d in total["deals"]) == total["expected_cents"]
+    assert (
+        sum(rules.expected_cents(d["value_cents"], d["probability"]) for d in total["deals"]) == total["expected_cents"]
+    )

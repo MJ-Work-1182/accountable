@@ -58,7 +58,14 @@ const router = createBrowserRouter([
           { path: "contacts/:id", element: <ContactPage /> },
           { path: "organizations", element: <OrganizationsPage /> },
           { path: "organizations/:id", element: <OrganizationPage /> },
-          { path: "*", element: <Page><PageNotFound /></Page> },
+          {
+            path: "*",
+            element: (
+              <Page>
+                <PageNotFound />
+              </Page>
+            ),
+          },
         ],
       },
     ],

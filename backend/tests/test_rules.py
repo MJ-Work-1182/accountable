@@ -19,7 +19,12 @@ def change(conn, deal_id, stage, given=None):
 
 @pytest.mark.parametrize(
     ("start", "target", "probability"),
-    [("new", "qualified", 25), ("qualified", "proposal", 50), ("proposal", "negotiation", 75), ("negotiation", "new", 10)],
+    [
+        ("new", "qualified", 25),
+        ("qualified", "proposal", 50),
+        ("proposal", "negotiation", 75),
+        ("negotiation", "new", 10),
+    ],
 )
 def test_to_an_open_stage_takes_its_usual_probability_and_keeps_the_close_date(conn, start, target, probability):
     deal_id = add_deal(conn, add_org(conn), stage=start, close_date=FUTURE)
@@ -115,5 +120,10 @@ def test_stage_change_text():
 
 def test_usual_probabilities():
     assert rules.USUAL_PROBABILITY == {
-        "new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0
+        "new": 10,
+        "qualified": 25,
+        "proposal": 50,
+        "negotiation": 75,
+        "won": 100,
+        "lost": 0,
     }

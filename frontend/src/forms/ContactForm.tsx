@@ -18,13 +18,24 @@ const schema = z.object({
   name: z.string().trim().min(1, "Enter a name."),
   status: z.enum(["lead", "qualified", "customer"], { error: "Choose a status." }),
   organization_id: z.number().nullable(),
-  email: z.string().trim().refine((v) => v === "" || EMAIL.test(v), "Enter an email address such as maria@example.com."),
+  email: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || EMAIL.test(v), "Enter an email address such as maria@example.com."),
   phone: z.string(),
   job_title: z.string(),
 });
 type Values = z.infer<typeof schema>;
 
-export default function ContactForm({ id, defaults, onClose }: { id?: number; defaults?: { organization_id?: number }; onClose: () => void }) {
+export default function ContactForm({
+  id,
+  defaults,
+  onClose,
+}: {
+  id?: number;
+  defaults?: { organization_id?: number };
+  onClose: () => void;
+}) {
   const existing = useContact(id);
   const organizations = useOrganizations();
   const editing = id !== undefined;
@@ -52,24 +63,30 @@ export default function ContactForm({ id, defaults, onClose }: { id?: number; de
     );
   }
 
-  const c = existing.data;
-  const start: Values = {
-    name: c?.name ?? "",
-    status: c?.status ?? "lead",
-    organization_id: c ? c.organization_id : (defaults?.organization_id ?? null),
-    email: c?.email ?? "",
-    phone: c?.phone ?? "",
-    job_title: c?.job_title ?? "",
-  };
   return (
     <ContactFormBody
       id={id}
       title={title}
-      start={start}
+      start={startValues(existing.data, defaults?.organization_id)}
       organizations={organizations.data.map((o) => ({ id: o.id, name: o.name, hint: o.industry }))}
       onClose={onClose}
     />
   );
+}
+
+/** What the form opens with: the contact being edited, or a blank lead. */
+function startValues(contact: ContactRow | undefined, organizationId: number | undefined): Values {
+  if (!contact) {
+    return { name: "", status: "lead", organization_id: organizationId ?? null, email: "", phone: "", job_title: "" };
+  }
+  return {
+    name: contact.name,
+    status: contact.status,
+    organization_id: contact.organization_id,
+    email: contact.email ?? "",
+    phone: contact.phone ?? "",
+    job_title: contact.job_title ?? "",
+  };
 }
 
 function ContactFormBody({
@@ -128,7 +145,12 @@ function ContactFormBody({
     >
       <FormError message={formError} />
       <Field id="contact-name" label="Name" error={errors.name?.message}>
-        <input className={ui.input} autoComplete="off" {...described("contact-name", errors.name?.message)} {...register("name")} />
+        <input
+          className={ui.input}
+          autoComplete="off"
+          {...described("contact-name", errors.name?.message)}
+          {...register("name")}
+        />
       </Field>
       <Field id="contact-status" label="Status" error={errors.status?.message}>
         <select className={ui.input} {...described("contact-status", errors.status?.message)} {...register("status")}>
@@ -163,7 +185,12 @@ function ContactFormBody({
         <input className={ui.input} {...described("contact-job")} {...register("job_title")} />
       </Field>
       <Field id="contact-email" label="Email" hint="optional" error={errors.email?.message}>
-        <input className={ui.input} type="email" {...described("contact-email", errors.email?.message)} {...register("email")} />
+        <input
+          className={ui.input}
+          type="email"
+          {...described("contact-email", errors.email?.message)}
+          {...register("email")}
+        />
       </Field>
       <Field id="contact-phone" label="Phone" hint="optional">
         <input className={ui.input} type="tel" {...described("contact-phone")} {...register("phone")} />

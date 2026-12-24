@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, StickyNote } from "lucide-react";
 import { ToggleGroup } from "radix-ui";
-import { Controller, useForm, type Control } from "react-hook-form";
+import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import { z } from "zod";
 import { TYPE_LABELS, type Activity, type ActivityType, type TimelineEntry } from "../api/types";
 import { FormPanel, formStyles } from "../components/FormPanel";
@@ -74,10 +74,10 @@ export default function ActivityForm({ entry, onClose }: { entry: TimelineEntry;
       follow_up_done: entry.follow_up_done,
     },
   });
-  const { register, control, formState, watch } = form;
+  const { register, control, formState } = form;
   const errors = formState.errors;
   const { save, saving, formError } = useSave("activity", form.setError);
-  const hasFollowUp = Boolean(watch("follow_up_date"));
+  const hasFollowUp = Boolean(useWatch({ control, name: "follow_up_date" }));
 
   const onSubmit = form.handleSubmit((values) =>
     save(() => api<Activity>(`/activities/${entry.id}`, { method: "PATCH", body: activityBody(values) }), onClose),
@@ -105,14 +105,29 @@ export default function ActivityForm({ entry, onClose }: { entry: TimelineEntry;
         <TypePicker control={control} idPrefix="edit-activity" />
       </div>
       <Field id="edit-activity-description" label="What happened" error={errors.description?.message}>
-        <textarea className={ui.input} rows={3} {...described("edit-activity-description", errors.description?.message)} {...register("description")} />
+        <textarea
+          className={ui.input}
+          rows={3}
+          {...described("edit-activity-description", errors.description?.message)}
+          {...register("description")}
+        />
       </Field>
       <div className={formStyles.row}>
         <Field id="edit-activity-when" label="When" error={errors.occurred_at?.message}>
-          <input className={`${ui.input} mono`} type="datetime-local" {...described("edit-activity-when", errors.occurred_at?.message)} {...register("occurred_at")} />
+          <input
+            className={`${ui.input} mono`}
+            type="datetime-local"
+            {...described("edit-activity-when", errors.occurred_at?.message)}
+            {...register("occurred_at")}
+          />
         </Field>
         <Field id="edit-activity-follow-up" label="Follow up" hint="optional">
-          <input className={`${ui.input} mono`} type="date" {...described("edit-activity-follow-up")} {...register("follow_up_date")} />
+          <input
+            className={`${ui.input} mono`}
+            type="date"
+            {...described("edit-activity-follow-up")}
+            {...register("follow_up_date")}
+          />
         </Field>
       </div>
       {hasFollowUp && (

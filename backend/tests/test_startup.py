@@ -5,6 +5,7 @@ from datetime import date, datetime
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 
 from accountable import db, sample_data
 from accountable.tables import activities, contacts, deals, organizations
@@ -35,14 +36,15 @@ def test_an_emptied_database_stays_empty_after_a_restart(tmp_path, monkeypatch):
     from accountable.main import app
 
     monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "accountable.db"))
-    with TestClient(app, base_url="http://127.0.0.1") as first_start:
-        engine = first_start.app.state.engine
+    # The first start creates the database and fills it with sample data.
+    with TestClient(app, base_url="http://127.0.0.1"):
+        engine = app.state.engine
         assert count(engine, deals) == 60
         with db.write(engine) as conn:
             db.wipe(conn)
 
     with TestClient(app, base_url="http://127.0.0.1") as restarted:
-        engine = restarted.app.state.engine
+        engine = app.state.engine
         assert [count(engine, t) for t in (organizations, contacts, deals, activities)] == [0, 0, 0, 0]
         assert restarted.get("/api/meta").status_code == 200
 
@@ -75,6 +77,9 @@ def test_a_stale_temporary_file_is_replaced(tmp_path):
 
 def test_foreign_keys_are_on(engine):
     assert db.foreign_keys_on(engine)
-    with pytest.raises(Exception):
-        with db.write(engine) as conn:
-            conn.execute(deals.insert().values(name="Orphan", organization_id=999, stage="new", value_cents=0, probability=10, close_date=TODAY))
+    with pytest.raises(IntegrityError), db.write(engine) as conn:
+        conn.execute(
+            deals.insert().values(
+                name="Orphan", organization_id=999, stage="new", value_cents=0, probability=10, close_date=TODAY
+            )
+        )

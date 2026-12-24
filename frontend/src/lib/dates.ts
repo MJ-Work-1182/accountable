@@ -25,7 +25,9 @@ export function formatShortDate(iso: string | null | undefined, today: string): 
   if (!iso) return "";
   const date = parsePlainDate(iso.slice(0, 10));
   if (!isValid(date)) return "";
-  return date.getFullYear() === parsePlainDate(today).getFullYear() ? format(date, "d MMM") : format(date, "d MMM yyyy");
+  return date.getFullYear() === parsePlainDate(today).getFullYear()
+    ? format(date, "d MMM")
+    : format(date, "d MMM yyyy");
 }
 
 /** `14:05` in local time, for a moment stored in UTC. */

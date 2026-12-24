@@ -54,7 +54,8 @@ def deal_timeline(conn: Connection, deal_id: int) -> list[dict]:
 def contact_timeline(conn: Connection, contact_id: int) -> list[dict]:
     own = conn.execute(select(activities).where(activities.c.contact_id == contact_id))
     their_deals = {
-        r.id: (r.id, r.name) for r in conn.execute(select(deals.c.id, deals.c.name).where(deals.c.main_contact_id == contact_id))
+        r.id: (r.id, r.name)
+        for r in conn.execute(select(deals.c.id, deals.c.name).where(deals.c.main_contact_id == contact_id))
     }
     entries = [_activity_entry(r) for r in own]
     if their_deals:
@@ -79,9 +80,11 @@ def last_activity_by_contact(conn: Connection, contact_id: int | None = None) ->
 
     Given a `contact_id`, only that contact's is worked out.
     """
-    own = select(activities.c.contact_id.label("contact_id"), func.max(activities.c.occurred_at).label("at")).where(
-        activities.c.contact_id.is_not(None)
-    ).group_by(activities.c.contact_id)
+    own = (
+        select(activities.c.contact_id.label("contact_id"), func.max(activities.c.occurred_at).label("at"))
+        .where(activities.c.contact_id.is_not(None))
+        .group_by(activities.c.contact_id)
+    )
     deal_acts = (
         select(deals.c.main_contact_id.label("contact_id"), func.max(activities.c.occurred_at).label("at"))
         .join(deals, deals.c.id == activities.c.deal_id)

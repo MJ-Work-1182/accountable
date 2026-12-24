@@ -12,7 +12,9 @@ RECENT = datetime(2026, 3, 1, 10)
 
 def deal_with_history(conn, org, stages, value_dollars, created=RECENT):
     """A deal whose history visits `stages` in order, ending in the last one."""
-    deal_id = add_deal(conn, org, name="/".join(stages), stage=stages[-1], value_cents=value_dollars * 100, created_at=created)
+    deal_id = add_deal(
+        conn, org, name="/".join(stages), stage=stages[-1], value_cents=value_dollars * 100, created_at=created
+    )
     previous = None
     for i, stage in enumerate(stages):
         add_stage_change(conn, deal_id, previous, stage, created.replace(day=1 + i))

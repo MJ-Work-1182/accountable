@@ -46,6 +46,7 @@ export function RecordPicker({
   const matches = folded ? options.filter((o) => fold(`${o.name} ${o.hint ?? ""}`).includes(folded)) : options;
   const groups = [...new Set(matches.map((o) => o.group ?? ""))];
   const exact = options.some((o) => fold(o.name) === folded);
+  const popupId = `${id}-popup`;
 
   function choose(next: number | null) {
     onChange(next);
@@ -69,18 +70,27 @@ export function RecordPicker({
           id={id}
           type="button"
           className={`${ui.input} ${styles.trigger}`}
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={open ? popupId : undefined}
+          aria-haspopup="dialog"
           aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
-          aria-haspopup="listbox"
         >
           <span className={selected ? undefined : styles.placeholder}>{selected?.name ?? placeholder}</span>
           <ChevronsUpDown size={15} aria-hidden="true" />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content className={styles.content} align="start" sideOffset={4}>
+        <Popover.Content id={popupId} className={styles.content} align="start" sideOffset={4}>
           <Command shouldFilter={false} label={searchLabel}>
-            <Command.Input className={styles.search} value={query} onValueChange={setQuery} placeholder="Type to search" aria-label={searchLabel} />
+            <Command.Input
+              className={styles.search}
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Type to search"
+              aria-label={searchLabel}
+            />
             <Command.List className={styles.list}>
               {noneLabel && !folded && (
                 <Command.Item className={styles.item} value="none" onSelect={() => choose(null)}>
@@ -93,7 +103,12 @@ export function RecordPicker({
                   {matches
                     .filter((o) => (o.group ?? "") === group)
                     .map((option) => (
-                      <Command.Item key={option.id} value={String(option.id)} className={styles.item} onSelect={() => choose(option.id)}>
+                      <Command.Item
+                        key={option.id}
+                        value={String(option.id)}
+                        className={styles.item}
+                        onSelect={() => choose(option.id)}
+                      >
                         <span>
                           {option.name}
                           {option.hint && <span className={styles.hint}> · {option.hint}</span>}

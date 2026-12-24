@@ -77,12 +77,12 @@ test("a search keystroke updates within 100ms", async ({ page }) => {
 
 test("dragging a card stays smooth with 500 deals", async ({ page }) => {
   await open(page, "/pipeline");
-  await expect(page.locator("li[data-deal-id]")).toHaveCount(500);
-  const card = page.getByRole("region", { name: "New", exact: true }).locator("li[data-deal-id]").first();
-  const target = page.getByRole("region", { name: "Proposal", exact: true }).locator("li[data-deal-id]").first();
+  await expect(page.locator("[data-deal-id]")).toHaveCount(500);
+  const card = page.getByRole("region", { name: "New", exact: true }).locator("[data-deal-id]").first();
+  const target = page.getByRole("region", { name: "Proposal", exact: true }).locator("[data-deal-id]").first();
   const from = (await card.boundingBox())!;
   const to = (await target.boundingBox())!;
-  const proposalBefore = await page.getByRole("region", { name: "Proposal", exact: true }).locator("li[data-deal-id]").count();
+  const proposalBefore = await page.getByRole("region", { name: "Proposal", exact: true }).locator("[data-deal-id]").count();
 
   await page.evaluate(() => {
     const frames: number[] = [];
@@ -101,7 +101,7 @@ test("dragging a card stays smooth with 500 deals", async ({ page }) => {
   await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 4 });
   await page.mouse.move(to.x + to.width / 2, to.y + 20, { steps: 40 });
   await page.mouse.up();
-  await expect(page.getByRole("region", { name: "Proposal", exact: true }).locator("li[data-deal-id]")).toHaveCount(proposalBefore + 1);
+  await expect(page.getByRole("region", { name: "Proposal", exact: true }).locator("[data-deal-id]")).toHaveCount(proposalBefore + 1);
 
   const frames = await page.evaluate(() => (window as unknown as { __frames: number[] }).__frames.slice(1));
   const sorted = [...frames].sort((a, b) => a - b);

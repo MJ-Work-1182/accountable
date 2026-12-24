@@ -99,7 +99,7 @@ test("winning a deal updates revenue, deals won, the charts and the funnel this 
   const funnelBefore = await funnel.getAttribute("aria-label");
 
   await open(page, "/pipeline");
-  const card = page.getByRole("region", { name: "Negotiation", exact: true }).locator("li[data-deal-id]").first();
+  const card = page.getByRole("region", { name: "Negotiation", exact: true }).locator("[data-deal-id]").first();
   const value = Number((await card.locator("span").filter({ hasText: /^\$[\d,]+$/ }).first().textContent())!.replace(/[$,]/g, ""));
   await card.click();
   await page.getByRole("region", { name: "Details" }).getByLabel("Stage").selectOption("won");
