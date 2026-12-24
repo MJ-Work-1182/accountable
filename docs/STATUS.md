@@ -108,3 +108,5 @@ A review of the `dark-mode` branch against `main`, using `docs/REVIEW.md`, found
 - Deal and contact pages: show the timeline first, with the Log activity form after it, not above it.
 - Log activity: keep it folded behind a **Log activity** button, so What happened, When and Follow up only appear when someone wants to log something.
 - Log activity: make choosing Note, Call or Email clearer, so it's obvious a type needs picking.
+- Deals table, Stage column: the Won and Lost chips look off, so fix their colors.
+- Dark mode: soften the contrast between the black panels and the dark page, so it's smoother and easier on the eyes.
