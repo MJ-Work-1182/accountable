@@ -58,7 +58,8 @@ The first time, it downloads what it needs, which takes a minute or two and need
 - Done: CI in `.github/workflows/ci.yml`, one job named `check`, on every push to any branch.
   - **Steps:** gitleaks first (`scripts/gitleaks.mjs`, the pinned and checked binary, over the full history), then Node 26 and the latest uv (setup-uv pinned to v10.4.2), `npm ci`, and `npm run check` with the runner's Google Chrome. On a failure it uploads `playwright-report/`, which Playwright now writes on every run. It needs no secrets.
   - **Checked locally:** the workflow passes GitHub's workflow schema, the lockfile has the Linux builds of its native packages, a found secret fails the gitleaks step, and `npm run check` passes and writes the report.
-  - **Not yet:** a run on GitHub itself.
+  - **First run on GitHub:** everything passed except the drag stress test. 69 frames were drawn, the 95th percentile was 83ms against the 50ms limit, and the longest frame was 250ms. Locally the same test gives 22ms and 150ms. The runner has no graphics card and runs at about half this computer's speed.
+  - **Owner's decision:** in CI the drag test now only fails on a freeze, a frame over 500ms. Local runs keep the 50ms and 300ms limits.
 
 ## Review findings (23 Dec 2026)
 

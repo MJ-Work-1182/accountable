@@ -821,7 +821,7 @@ ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so th
 - Every test fails on any console error or warning, and on any request to an address outside the computer. The second check proves C2.
 - Drags use `page.mouse` with several small moves, because dnd-kit needs to see the pointer travel. One test drags with the keyboard.
 - Tests reach the app at `127.0.0.1`, so a slow lookup of `localhost` on Windows can't stall them.
-- A stress run fills a database to the Q1 sizes and checks the timings. It runs last and alone.
+- A stress run fills a database to the Q1 sizes and checks the timings. It runs last and alone. A smooth drag means 95% of frames under 50ms and none over 300ms. In CI (`CI` set), GitHub's runners draw without a graphics card at about half a real computer's speed, so the drag test only fails on a freeze, a frame over 500ms. The owner chose this on 24 Dec 2026 after a CI run measured 83ms and 250ms against 22ms and 150ms locally.
 
 | Area | Requirements | End-to-end file |
 |---|---|---|
