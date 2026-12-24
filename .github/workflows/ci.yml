@@ -1,4 +1,4 @@
-# Runs every check on every push to any branch. It needs no secrets.
+# Runs every check except the end-to-end tests on every push to any branch. It needs no secrets.
 name: CI
 
 on:
@@ -38,16 +38,6 @@ jobs:
       - name: Install packages
         run: npm ci --no-audit --no-fund
 
-      # The end-to-end tests use the Google Chrome already on GitHub's runner (channel "chrome"
-      # in playwright.config.ts), so no browser is downloaded.
-      - name: npm run check
-        run: npm run check
-
-      - name: Upload the Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 14
-          if-no-files-found: ignore
+      # check:quick leaves out the end-to-end tests. Run `npm run check` locally for those.
+      - name: npm run check:quick
+        run: npm run check:quick

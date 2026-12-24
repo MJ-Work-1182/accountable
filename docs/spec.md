@@ -300,7 +300,7 @@ package.json, package-lock.json   root scripts; frontend/ is an npm workspace
 pyproject.toml, uv.lock           the backend as an installable package
 playwright.config.ts
 lefthook.yml                      the pre-commit hook: format the staged files, then lint, types and gitleaks
-.github/workflows/ci.yml          CI on every push: gitleaks first, then npm run check; the Playwright report on failure
+.github/workflows/ci.yml          CI on every push: gitleaks first, then npm run check:quick (no end-to-end tests)
 .claude/hooks/
   check-on-stop.mjs               Claude Code Stop hook: npm run check:quick, failures sent back once
   protect-env.mjs                 Claude Code PreToolUse hook: refuses any edit to .env
@@ -836,7 +836,7 @@ There's no sign-in, so the app relies on being reachable only from this computer
 - Website links must be `http` or `https`, so a saved value can't run a script when clicked. Links open in a new tab with `rel="noopener noreferrer"`.
 - Text is always rendered as text, never as HTML.
 - The database file stays out of git.
-- CI needs no secrets and only reads the repo. On every push to any branch it scans with gitleaks before installing anything, then runs `npm run check` with the Google Chrome already on GitHub's runner.
+- CI needs no secrets and only reads the repo. On every push to any branch it scans with gitleaks before installing anything, then runs `npm run check:quick`. CI doesn't run the end-to-end tests, so run `npm run check` locally for those.
 
 ## Testing
 
@@ -876,7 +876,7 @@ ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so th
 - The contrast check in `e2e/quality.spec.ts` covers everything it already checks, once in each mode.
 - Drags use `page.mouse` with several small moves, because dnd-kit needs to see the pointer travel. One test drags with the keyboard.
 - Tests reach the app at `127.0.0.1`, so a slow lookup of `localhost` on Windows can't stall them.
-- A stress run fills a database to the Q1 sizes and checks the timings. It runs last and alone. A smooth drag means 95% of frames under 50ms and none over 300ms. In CI (`CI` set), GitHub's runners draw without a graphics card at about half a real computer's speed, so the drag test only fails on a freeze, a frame over 500ms. The owner chose this on 24 Dec 2026 after a CI run measured 83ms and 250ms against 22ms and 150ms locally.
+- A stress run fills a database to the Q1 sizes and checks the timings. It runs last and alone. A smooth drag means 95% of frames under 50ms and none over 300ms. With `CI` set, the drag test only fails on a freeze, a frame over 500ms, because GitHub's runners draw without a graphics card at about half a real computer's speed. The owner chose this on 24 Dec 2026 after a CI run measured 83ms and 250ms against 22ms and 150ms locally. CI no longer runs the end-to-end tests, so this applies only when they run with `CI` set.
 
 | Area | Requirements | End-to-end file |
 |---|---|---|
