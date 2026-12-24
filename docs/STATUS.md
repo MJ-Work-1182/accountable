@@ -67,7 +67,7 @@ The first time, it downloads what it needs, which takes a minute or two and need
   - **Colors in one place.** Every color is a token in `tokens.css`, with its dark value under `:root[data-theme="dark"]`, and `color-scheme` follows the mode. About 50 hard-coded colors in CSS Modules, the Recharts props and the funnel's SVG became tokens. The Late chip, the banner, the overdue badge and delete buttons now use `--danger`, and the revenue panel uses `--feature`, so they keep their look in dark mode. Sonner's messages take the `--message-*` tokens. The picker's search box now has a transparent background, so it doesn't pick up the browser's gray in dark mode.
   - **Spec.** The plan's five corrections, plus a `--feature-cursor` token (the revenue chart's hover line, Sea Mist at 35%, which the plan had missed) and the toggle's Sea Green focus ring, the same as the section links'.
   - **Tests.** `useTheme.test.ts`, `ThemeToggle.test.tsx`, a new test in `Shell.test.tsx`, and `tokens.test.ts`. That last one fails on any color outside `tokens.css`, a dark token with no light value, or a text and fill pair under 4.5:1 (3:1 for large white bold on Cerulean and Raspberry) in either mode. One light pair is left out of the check: muted ink on `--tint-won` is 4.31:1, nothing draws them together, and light values can't change. There's also a new `e2e/theme.spec.ts`. `quality.spec.ts` now checks contrast in both modes, the 1280×720 layout and the rail in dark mode, and that Tab reaches the Dark mode button.
-  - **Screenshots.** `docs/changes/dark-mode/take-screenshots.mjs` saved `light-before-*`, `light-after-*` and `dark-*` for the dashboard and the pipeline. After the token move the light shots were pixel-identical to before. With the toggle in place, the only visible difference is the moon, plus 104 pixels at the pipeline's card-list corners that are off by 1 or 2 levels out of 255, which no one can see.
+  - **Screenshots.** `docs/changes/dark-mode/take-screenshots.mjs` saved `light-before-*`, `light-after-*` and `dark-*` for the dashboard and the pipeline. After the token move the light shots were pixel-identical to before. With the toggle in place, the only visible difference on those two screens is the moon, plus 104 pixels at the pipeline's card-list corners that are off by 1 or 2 levels out of 255, which no one can see.
   - **By hand.** Every screen in both modes at 1440×900 and 1280×720: the dashboard with the pane open and folded, the tooltips, the pipeline mid-drag, the three tables, the three record pages, the forms, a picker, Add organization, the delete dialog, a message and the connection banner. No console errors apart from the expected 502 once the backend was stopped.
   - `npm run check` passes: pytest 191, Vitest 357, Playwright 77.
 
@@ -94,6 +94,13 @@ A second review, of the branch with the fixes above, found one Important issue a
 4. **Fixed. Nit: the unexpected-error test started a second copy of the app.** It now uses a `crashing_client` fixture that shares the `client` fixture's setup.
 
 `npm test` passes after the fixes: pytest 191, Vitest 117, Playwright 68.
+
+## Dark mode review findings (24 Dec 2026)
+
+A review of the `dark-mode` branch against `main`, using `docs/REVIEW.md`, found one Important issue and one gap in the spec. Both are open.
+
+1. **Open. Important: number and date fields lost JetBrains Mono, in light mode too.** `tokens.css` and `base.css` moved from imports in `main.tsx` to links in `index.html`, so `base.css` now loads before the CSS Modules instead of after them, and ties of equal specificity go the other way. `.input` (`font: 400 14px/20px var(--sans)`) now beats the global `.mono` on every `${ui.input} mono` field: value, probability and close date in the deal form, and the date fields in the activity form and Log activity. They show Instrument Sans without tabular figures. The screenshots cover only the dashboard and the pipeline, and no test checks the font, so nothing caught it. Seen once so far: the cascade order of global stylesheets.
+2. **Open. Spec: `--sidebar-ink`'s use leaves out the revenue panel.** The spec's row says "Rail text and icons", but the revenue panel's text and axes use it too (`.revenue`, `.sub`, `.darkEmpty`, `AXIS` in `RevenueChart.tsx`). This is the third review to find docs that no longer match the code, so `AGENTS.md` now asks for the spec and plan to change in the same step as the code.
 
 ## Ideas for later
 

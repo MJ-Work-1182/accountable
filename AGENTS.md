@@ -13,6 +13,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+When code changes what it does, uses or names, update every line of `docs/spec.md` and the change's `plan.md` that describes it in the same step, tables included. Every review so far has found docs that no longer matched the code.
+
 ## Checks
 
 Run `npm run check` before you call any work finished, and fix what it finds until it passes. It runs:
@@ -24,5 +26,7 @@ Run `npm run check` before you call any work finished, and fix what it finds unt
 `npm run check:quick` runs the same without the end-to-end tests, for a faster loop while working. `npm run format` fixes the formatting. Every step runs even if an earlier one fails, and it exits non-zero if any fails.
 
 Never mark work done while `npm run check` fails. Never skip or weaken a test, a lint rule or the coverage minimum to make it pass, and never add `eslint-disable`, `noqa` or type-ignore comments. If a rule doesn't suit, ask the owner.
+
+Fix each bug a review finds with a test that fails on the old code. Every Important bug found so far got past all the checks.
 
 Hooks back this up. A git pre-commit hook (lefthook) formats the staged files, then runs lint, types and gitleaks. Don't skip it with `--no-verify` or `LEFTHOOK=0`. For Claude Code, a Stop hook runs `npm run check:quick` when a turn ends and sends any failure back once. A PreToolUse hook refuses any edit to `.env`, including a shell command that so much as names the file, so write text that mentions it with the file tools.
