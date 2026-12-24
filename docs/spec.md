@@ -340,7 +340,7 @@ e2e/                              Playwright tests
 data/                             created on first run; *.db is git-ignored
 docs/
   spec.md                         this file
-  TECH_STACK.md, STATUS.md, review.md
+  TECH_STACK.md, STATUS.md, REVIEW.md, IMPROVE.md
   changes/<branch name>/          intent.md and plan.md for each change
   mockups/                        the design mockups
 ```
