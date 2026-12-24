@@ -7,9 +7,11 @@ import { ChartTooltip } from "./ChartTooltip";
 import styles from "./Dashboard.module.css";
 import { prefersReducedMotion, useWidth } from "./useWidth";
 
-const SEA = "#06D6A0";
-const MIDNIGHT = "#073B4C";
-const MIST = "#CDD8DB";
+// The panel's colors stay the same in both modes; only --feature, the panel itself, changes.
+const LINE = "var(--primary)";
+const PANEL = "var(--feature)";
+const AXIS = "var(--sidebar-ink)";
+const PILL_TEXT = "var(--fill-ink)";
 const HEIGHT = 250;
 
 /**
@@ -55,7 +57,7 @@ type Row = {
   current: boolean;
 };
 
-/** H3: revenue won per month on the Midnight panel. The unfinished month is dashed and marked "so far". */
+/** H3: revenue won per month on the feature panel. The unfinished month is dashed and marked "so far". */
 export function RevenueChart({ months, best }: { months: Month[]; best: Dashboard["best_month"] }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   // The line draws in once, over 600ms, and not again when the data refreshes.
@@ -110,13 +112,13 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
               margin={{ top: 34, right: 0, bottom: 0, left: 0 }}
               accessibilityLayer={false}
             >
-              <CartesianGrid vertical={false} horizontalValues={axis.ticks} stroke="rgba(205,216,219,.14)" />
+              <CartesianGrid vertical={false} horizontalValues={axis.ticks} stroke="var(--feature-grid)" />
               <XAxis
                 dataKey="month"
                 tickFormatter={(month: string) => rows.find((r) => r.month === month)?.label ?? ""}
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: MIST, fontSize: 11, fontFamily: "var(--mono)" }}
+                tick={{ fill: AXIS, fontSize: 11, fontFamily: "var(--mono)" }}
                 interval={0}
                 padding={{ left: 16, right: 16 }}
               />
@@ -128,10 +130,10 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
                 axisLine={false}
                 tickLine={false}
                 width={56}
-                tick={{ fill: MIST, fontSize: 11, fontFamily: "var(--mono)" }}
+                tick={{ fill: AXIS, fontSize: 11, fontFamily: "var(--mono)" }}
               />
               <Tooltip
-                cursor={{ stroke: "rgba(205,216,219,.35)" }}
+                cursor={{ stroke: "var(--feature-cursor)" }}
                 content={({ active, payload }) => {
                   const row = active && payload?.[0] ? (payload[0].payload as Row) : null;
                   return row ? (
@@ -145,7 +147,7 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
                 dataKey="revenue"
                 type="monotone"
                 stroke="none"
-                fill={SEA}
+                fill={LINE}
                 fillOpacity={0.2}
                 isAnimationActive={animate}
                 animationDuration={600}
@@ -154,21 +156,21 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
               <Line
                 dataKey="solid"
                 type="monotone"
-                stroke={SEA}
+                stroke={LINE}
                 strokeWidth={3}
                 dot={false}
-                activeDot={{ r: 5, fill: MIDNIGHT, stroke: SEA, strokeWidth: 2.5 }}
+                activeDot={{ r: 5, fill: PANEL, stroke: LINE, strokeWidth: 2.5 }}
                 isAnimationActive={animate}
                 animationDuration={600}
               />
               <Line
                 dataKey="dashed"
                 type="monotone"
-                stroke={SEA}
+                stroke={LINE}
                 strokeWidth={3}
                 strokeDasharray="6 6"
                 dot={false}
-                activeDot={{ r: 5, fill: MIDNIGHT, stroke: SEA, strokeWidth: 2.5 }}
+                activeDot={{ r: 5, fill: PANEL, stroke: LINE, strokeWidth: 2.5 }}
                 isAnimationActive={false}
               />
               {current && (
@@ -176,14 +178,14 @@ export function RevenueChart({ months, best }: { months: Month[]; best: Dashboar
                   x={current.month}
                   y={current.revenue}
                   r={4}
-                  fill={MIDNIGHT}
-                  stroke={SEA}
+                  fill={PANEL}
+                  stroke={LINE}
                   strokeWidth={2}
                   label={{
                     value: "so far",
                     position: "bottom",
                     offset: 10,
-                    fill: MIST,
+                    fill: AXIS,
                     fontSize: 11,
                     fontFamily: "var(--mono)",
                   }}
@@ -210,13 +212,13 @@ function BestMonthMark({ cx, cy, text }: { cx: number; cy: number; text: string 
   const width = text.length * 7 + 22;
   return (
     <g>
-      <circle cx={cx} cy={cy} r={5} fill={MIDNIGHT} stroke={SEA} strokeWidth={2.5} />
-      <rect x={cx - width / 2} y={cy - 32} width={width} height={22} rx={11} fill={SEA} />
+      <circle cx={cx} cy={cy} r={5} fill={PANEL} stroke={LINE} strokeWidth={2.5} />
+      <rect x={cx - width / 2} y={cy - 32} width={width} height={22} rx={11} fill={LINE} />
       <text
         x={cx}
         y={cy - 17}
         textAnchor="middle"
-        fill={MIDNIGHT}
+        fill={PILL_TEXT}
         fontFamily="var(--mono)"
         fontSize={11}
         fontWeight={500}

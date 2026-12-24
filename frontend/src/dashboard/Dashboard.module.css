@@ -90,10 +90,10 @@
   color: var(--ink-muted);
 }
 
-/* Revenue: the Midnight panel */
+/* Revenue: the feature panel, Midnight in light mode */
 .revenue {
-  background: var(--won);
-  color: var(--won-ink);
+  background: var(--feature);
+  color: var(--sidebar-ink);
   border-radius: var(--radius-panel);
   padding: 20px 22px 12px;
 }
@@ -103,11 +103,11 @@
 }
 
 .revenue h2 {
-  color: #fff;
+  color: var(--on-strong);
 }
 
 .revenue .sub {
-  color: var(--won-ink);
+  color: var(--sidebar-ink);
 }
 
 .revenue .note {
@@ -115,7 +115,7 @@
 }
 
 .revenue .m {
-  color: #fff;
+  color: var(--on-strong);
 }
 
 .chartBox {
@@ -125,7 +125,7 @@
 
 .darkEmpty {
   font: 400 22px/30px var(--serif);
-  color: var(--won-ink);
+  color: var(--sidebar-ink);
   display: grid;
   place-items: center;
   height: 100%;
@@ -190,10 +190,10 @@
 
 /* Tooltips */
 .tooltip {
-  background: var(--panel);
+  background: var(--raised);
   color: var(--ink);
   border-radius: var(--radius-control);
-  box-shadow: 0 6px 18px rgba(7, 59, 76, 0.16);
+  box-shadow: var(--shadow-tip);
   padding: 7px 10px;
   font-size: 12px;
   line-height: 17px;
@@ -366,8 +366,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: var(--alert-text);
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-strong);
   display: grid;
   place-items: center;
   font: 600 13px/1 var(--mono);
@@ -549,10 +549,10 @@
 .main,
 .paneOpen {
   scrollbar-width: thin;
-  scrollbar-color: rgba(7, 59, 76, 0.22) transparent;
+  scrollbar-color: var(--scrollbar) transparent;
 }
 
-/* The tooltip is a white panel even on the Midnight revenue panel. */
+/* The tooltip is a raised panel even on the revenue panel. */
 .revenue .tooltip .m {
   color: var(--ink);
 }

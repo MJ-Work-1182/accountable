@@ -1,14 +1,24 @@
-/* Every color token from the spec. The brand skill is the source for all of them. */
+/* Every color token from the spec, and the only place a color is named. The brand skill is the source for all of them. */
 :root {
+  color-scheme: light;
+
   --page: #f0f4f5;
   --panel: #ffffff;
+  --raised: #ffffff;
   --column: #e6edef;
   --ink: #073b4c;
   --ink-muted: #4b6e79;
+  --fill-ink: #073b4c;
+  --on-strong: #ffffff;
   --sidebar: #073b4c;
   --sidebar-ink: #cdd8db;
+  --feature: #073b4c;
+  --feature-grid: rgba(205, 216, 219, 0.14);
+  --feature-cursor: rgba(205, 216, 219, 0.35);
+  --grid: #e3eaec;
 
   --primary: #06d6a0;
+  --primary-hover: #05c793;
   --primary-text: #037a5c;
   --secondary: #ffc145;
   --secondary-text: #8a5a00;
@@ -18,11 +28,12 @@
   --info-text: #0d6e8e;
   --alert: #ef476f;
   --alert-text: #c42850;
+  --danger: #c42850;
+  --danger-hover: #a91f43;
   --won: #073b4c;
   --won-ink: #cdd8db;
   --lost: #9db0b6;
   --late-tint: #fdecf1;
-  --grid: #e3eaec;
 
   /* Each color at 16% on white */
   --tint-primary: #d7f8f0;
@@ -32,9 +43,28 @@
   --tint-alert: #fce2e8;
   --tint-won: #dce5e8;
 
+  --field-border: #c9d6da;
+  --field-border-hover: #9db0b6;
+  --pill-edge: #cdd8db;
+  --overlay: rgba(255, 255, 255, 0.7);
+  --overlay-soft: rgba(255, 255, 255, 0.55);
+  --overlay-hover: rgba(255, 255, 255, 0.85);
+  --slot: rgba(255, 255, 255, 0.5);
+  --slot-edge: rgba(7, 59, 76, 0.25);
+  --hairline: rgba(7, 59, 76, 0.12);
+  --hover-band: rgba(7, 59, 76, 0.05);
+  --rail-hover: rgba(205, 216, 219, 0.08);
+  --rail-active: rgba(6, 214, 160, 0.16);
   --scrim: rgba(7, 59, 76, 0.28);
   --shadow-lift: 0 12px 26px rgba(7, 59, 76, 0.2);
   --shadow-panel: 0 16px 48px rgba(7, 59, 76, 0.22);
+  --shadow-tip: 0 6px 18px rgba(7, 59, 76, 0.16);
+  --scrollbar: rgba(7, 59, 76, 0.22);
+
+  /* Sonner's own light defaults, so messages look as they did before dark mode. */
+  --message-bg: #ffffff;
+  --message-border: hsl(0, 0%, 93%);
+  --message-text: hsl(0, 0%, 9%);
 
   --sans: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
@@ -43,4 +73,56 @@
   --radius-panel: 16px;
   --radius-card: 10px;
   --radius-control: 8px;
+}
+
+/* Dark mode: only the tokens that change. The rail, the brand fills and --danger stay the same. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --raised: #0e2f3a;
+  --column: #0b2f3b;
+  --ink: #cdd8db;
+  --ink-muted: #8da5ad;
+  --feature: #000000;
+  --grid: #173540;
+
+  --primary-text: #06d6a0;
+  --secondary-text: #ffc145;
+  --tertiary-text: #ff9e80;
+  --info-text: #4cb8dd;
+  --alert-text: #ff7a98;
+  /* Midnight hardly shows on black, so Won flips to Sea Mist with Midnight text. */
+  --won: #cdd8db;
+  --won-ink: #073b4c;
+  --late-tint: #2b0d14;
+
+  /* Each color at 18% on black */
+  --tint-primary: #01271d;
+  --tint-secondary: #2e230c;
+  --tint-tertiary: #2c1913;
+  --tint-info: #031920;
+  --tint-alert: #2b0d14;
+  --tint-won: #252727;
+
+  --field-border: #56767f;
+  --field-border-hover: #7a949c;
+  --pill-edge: #2e4a54;
+  --overlay: rgba(0, 0, 0, 0.45);
+  --overlay-soft: rgba(0, 0, 0, 0.35);
+  --overlay-hover: rgba(0, 0, 0, 0.6);
+  --slot: rgba(0, 0, 0, 0.35);
+  --slot-edge: rgba(205, 216, 219, 0.25);
+  --hairline: rgba(205, 216, 219, 0.16);
+  --hover-band: rgba(205, 216, 219, 0.06);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --shadow-lift: 0 12px 26px rgba(0, 0, 0, 0.5);
+  --shadow-panel: 0 16px 48px rgba(0, 0, 0, 0.6);
+  --shadow-tip: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --scrollbar: rgba(205, 216, 219, 0.22);
+
+  --message-bg: var(--raised);
+  --message-border: var(--pill-edge);
+  --message-text: var(--ink);
 }

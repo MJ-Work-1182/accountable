@@ -23,7 +23,7 @@
   height: 40px;
   border-radius: 12px;
   background: var(--primary);
-  color: var(--ink);
+  color: var(--fill-ink);
   display: grid;
   place-items: center;
   font: 700 20px/1 var(--sans);
@@ -56,12 +56,12 @@
 
 .item:hover {
   text-decoration: none;
-  background: rgba(205, 216, 219, 0.08);
+  background: var(--rail-hover);
 }
 
 .item.active {
-  background: rgba(6, 214, 160, 0.16);
-  color: #fff;
+  background: var(--rail-active);
+  color: var(--on-strong);
 }
 
 .item.active svg {
@@ -72,8 +72,29 @@
   outline-color: var(--primary);
 }
 
-.date {
+/* N7: pushed to the foot of the rail, just above the date. */
+.themeToggle {
   margin-top: auto;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sidebar-ink);
+}
+
+.themeToggle:hover {
+  background: var(--rail-hover);
+}
+
+.themeToggle:focus-visible {
+  outline-color: var(--primary);
+}
+
+.date {
   font: 400 11px/14px var(--mono);
   color: var(--sidebar-ink);
   text-align: center;

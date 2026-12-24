@@ -9,6 +9,13 @@ test.beforeAll(async ({ servers }) => {
   servers.reseed();
 });
 
+type Mode = "light" | "dark";
+
+/** Opens every page in the given mode, as if the Dark mode button had been pressed on an earlier visit. */
+async function useMode(page: Page, mode: Mode) {
+  if (mode === "dark") await page.addInitScript(() => window.localStorage.setItem("accountable.theme", "dark"));
+}
+
 /** Waits until a screen has its data on it. */
 async function settle(page: Page, path: string) {
   await open(page, path);
@@ -76,7 +83,15 @@ function contrastProblems(): string[] {
   return problems;
 }
 
-test("text meets AA contrast on every screen", async ({ page }) => {
+for (const mode of ["light", "dark"] as const) {
+  test(`text meets AA contrast on every screen in ${mode} mode`, async ({ page }) => {
+    await useMode(page, mode);
+    await checkContrastEverywhere(page);
+    expect(await page.locator("html").getAttribute("data-theme")).toBe(mode === "dark" ? "dark" : null);
+  });
+}
+
+async function checkContrastEverywhere(page: Page) {
   for (const path of SCREENS) {
     await settle(page, path);
     expect(await page.evaluate(contrastProblems), `contrast on ${path}`).toEqual([]);
@@ -90,7 +105,7 @@ test("text meets AA contrast on every screen", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Edit contact" })).toBeVisible();
   await page.waitForTimeout(300);
   expect(await page.evaluate(contrastProblems), "contrast on the contact form").toEqual([]);
-});
+}
 
 test("every control can be reached by keyboard, with a visible focus ring", async ({ page }) => {
   test.setTimeout(120_000);
@@ -104,6 +119,7 @@ test("every control can be reached by keyboard, with a visible focus ring", asyn
       }).length;
     });
     const reached = new Set<string>();
+    const labels = new Set<string>();
     const noRing: string[] = [];
     await page.locator("body").focus();
     for (let i = 0; i < controls + 5; i++) {
@@ -122,9 +138,11 @@ test("every control can be reached by keyboard, with a visible focus ring", asyn
       });
       if (!info) continue;
       reached.add(info.key);
+      labels.add(info.label);
       if (!info.ring) noRing.push(info.label);
     }
     expect(noRing, `controls without a focus ring on ${path}`).toEqual([]);
+    expect([...labels], `the Dark mode button reached by Tab on ${path}`).toContain("Dark mode");
     expect(reached.size, `controls reached by Tab on ${path}`).toBeGreaterThanOrEqual(controls);
   }
 });
@@ -159,11 +177,13 @@ test.describe("with reduced motion", () => {
   });
 });
 
-for (const size of [
-  { width: 1280, height: 720 },
-  { width: 1440, height: 900 },
-]) {
-  test(`the layout works at ${size.width}×${size.height}`, async ({ page }) => {
+for (const { size, mode } of [
+  { size: { width: 1280, height: 720 }, mode: "light" },
+  { size: { width: 1440, height: 900 }, mode: "light" },
+  { size: { width: 1280, height: 720 }, mode: "dark" },
+] as const) {
+  test(`the layout works at ${size.width}×${size.height} in ${mode} mode`, async ({ page }) => {
+    await useMode(page, mode);
     await page.setViewportSize(size);
     for (const path of SCREENS) {
       await settle(page, path);
@@ -176,6 +196,7 @@ for (const size of [
           .map((el) => el.getAttribute("aria-label") ?? el.tagName),
       );
       expect(inner.filter((name) => !name.startsWith("New") && path !== "/pipeline"), `inner sideways scroll on ${path}`).toEqual([]);
+      await expectRailFits(page, size.height);
     }
     await settle(page, "/");
     // Figures and the revenue chart are on screen without scrolling at 1440×900 (spec, Dashboard).
@@ -192,4 +213,15 @@ for (const size of [
     const svg = (await page.getByRole("region", { name: "Sales funnel" }).locator("svg").boundingBox())!;
     expect(svg.x + svg.width).toBeLessThanOrEqual(funnel.x + funnel.width);
   });
+}
+
+/** The rail holds the Dark mode button above the date, without scrolling or running off the window. */
+async function expectRailFits(page: Page, windowHeight: number) {
+  const toggle = page.getByRole("button", { name: "Dark mode" });
+  const rail = toggle.locator("..");
+  expect(await rail.evaluate((el) => el.scrollHeight - el.clientHeight), "the rail scrolls").toBeLessThanOrEqual(0);
+  const button = (await toggle.boundingBox())!;
+  const date = (await rail.locator("time").boundingBox())!;
+  expect(button.y + button.height, "the button sits above the date").toBeLessThanOrEqual(date.y);
+  expect(date.y + date.height, "the date is on screen").toBeLessThanOrEqual(windowHeight);
 }

@@ -5,9 +5,9 @@ import styles from "./Dashboard.module.css";
 import { monthSpan } from "./RevenueChart";
 import { prefersReducedMotion, useWidth } from "./useWidth";
 
-const SEA = "#06D6A0";
-const LOST = "#9DB0B6";
-const MUTED = "#4B6E79";
+const WON = "var(--primary)";
+const LOST = "var(--lost)";
+const MUTED = "var(--ink-muted)";
 const HEIGHT = 300;
 
 /** H4: deals won and lost per month, side by side. The current month is paler. */
@@ -28,7 +28,7 @@ export function WonLostChart({ months }: { months: Month[] }) {
         <h2>Deals won and lost</h2>
         <div className={styles.legend} aria-hidden="true">
           <span>
-            <i style={{ background: SEA }} />
+            <i style={{ background: WON }} />
             Won
           </span>
           <span>
@@ -51,7 +51,7 @@ export function WonLostChart({ months }: { months: Month[] }) {
               barCategoryGap="20%"
               accessibilityLayer={false}
             >
-              <CartesianGrid vertical={false} stroke="#E3EAEC" />
+              <CartesianGrid vertical={false} stroke="var(--grid)" />
               <XAxis
                 dataKey="month"
                 tickFormatter={(month: string) => months.find((m) => m.month === month)?.label.charAt(0) ?? ""}
@@ -70,7 +70,7 @@ export function WonLostChart({ months }: { months: Month[] }) {
                 tick={{ fill: MUTED, fontSize: 11, fontFamily: "var(--mono)" }}
               />
               <Tooltip
-                cursor={{ fill: "rgba(7,59,76,.05)" }}
+                cursor={{ fill: "var(--hover-band)" }}
                 content={({ active, payload }) => {
                   const month = active && payload?.[0] ? (payload[0].payload as Month) : null;
                   return month ? (
@@ -83,7 +83,7 @@ export function WonLostChart({ months }: { months: Month[] }) {
               />
               <Bar
                 dataKey="won"
-                fill={SEA}
+                fill={WON}
                 radius={[3, 3, 0, 0]}
                 maxBarSize={10}
                 isAnimationActive={!prefersReducedMotion()}

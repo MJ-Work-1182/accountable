@@ -25,20 +25,20 @@
 
 .primary {
   background: var(--primary);
-  color: var(--ink);
+  color: var(--fill-ink);
 }
 
 .primary:hover {
-  background: #05c793;
+  background: var(--primary-hover);
 }
 
 .danger {
-  background: var(--alert-text);
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-strong);
 }
 
 .danger:hover {
-  background: #a91f43;
+  background: var(--danger-hover);
 }
 
 .quiet {
@@ -124,7 +124,7 @@
 
 .input {
   width: 100%;
-  border: 1.5px solid #c9d6da;
+  border: 1.5px solid var(--field-border);
   border-radius: var(--radius-control);
   padding: 8px 10px;
   background: var(--panel);
@@ -133,7 +133,7 @@
 }
 
 .input:hover {
-  border-color: #9db0b6;
+  border-color: var(--field-border-hover);
 }
 
 .input:focus-visible {
@@ -189,7 +189,7 @@ textarea.input {
 .segment[data-state="on"] {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.12);
+  box-shadow: 0 1px 2px var(--hairline);
 }
 
 .segment .count {

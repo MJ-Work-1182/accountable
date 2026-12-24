@@ -6,12 +6,12 @@ import { BAR_HEIGHT, funnelGeometry } from "./funnelGeometry";
 import { useWidth } from "./useWidth";
 
 const FILL: Record<Stage, { fill: string; ink: string; tint: string }> = {
-  new: { fill: "#06D6A0", ink: "#073B4C", tint: "#D7F8F0" },
-  qualified: { fill: "#FFC145", ink: "#073B4C", tint: "#FFF5E1" },
-  proposal: { fill: "#F78C6B", ink: "#073B4C", tint: "#FEEDE7" },
-  negotiation: { fill: "#118AB2", ink: "#FFFFFF", tint: "#D9ECF3" },
-  won: { fill: "#073B4C", ink: "#CDD8DB", tint: "#DCE5E8" },
-  lost: { fill: "#9DB0B6", ink: "#073B4C", tint: "#E6EDEF" },
+  new: { fill: "var(--primary)", ink: "var(--fill-ink)", tint: "var(--tint-primary)" },
+  qualified: { fill: "var(--secondary)", ink: "var(--fill-ink)", tint: "var(--tint-secondary)" },
+  proposal: { fill: "var(--tertiary)", ink: "var(--fill-ink)", tint: "var(--tint-tertiary)" },
+  negotiation: { fill: "var(--info)", ink: "var(--on-strong)", tint: "var(--tint-info)" },
+  won: { fill: "var(--won)", ink: "var(--won-ink)", tint: "var(--tint-won)" },
+  lost: { fill: "var(--lost)", ink: "var(--fill-ink)", tint: "var(--column)" },
 };
 
 /** H6: how much value reached each stage, as one joined shape, with the share kept at each step. */
@@ -63,15 +63,15 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
                         width={c.pill.width}
                         height={22}
                         rx={11}
-                        fill="#fff"
-                        stroke={weak ? "#B4462A" : "#CDD8DB"}
+                        fill="var(--panel)"
+                        stroke={weak ? "var(--tertiary-text)" : "var(--pill-edge)"}
                         strokeWidth={weak ? 1.5 : 1}
                       />
                       <text
                         x={shape.centre}
                         y={c.y + 19}
                         textAnchor="middle"
-                        style={{ fill: weak ? "#B4462A" : "#073B4C", fontWeight: 500 }}
+                        style={{ fill: weak ? "var(--tertiary-text)" : "var(--ink)", fontWeight: 500 }}
                       >
                         {c.pill.text}
                       </text>
@@ -108,7 +108,7 @@ export function SalesFunnel({ funnel }: { funnel: FunnelData }) {
                       x={shape.width}
                       y={bar.y + 20}
                       textAnchor="end"
-                      style={{ fill: "#073B4C", fontSize: 13, fontWeight: 500 }}
+                      style={{ fill: "var(--ink)", fontSize: 13, fontWeight: 500 }}
                     >
                       {bar.value}
                     </text>

@@ -13,7 +13,7 @@
   bottom: 0;
   width: 440px;
   max-width: 100vw;
-  background: var(--panel);
+  background: var(--raised);
   box-shadow: var(--shadow-panel);
   display: flex;
   flex-direction: column;

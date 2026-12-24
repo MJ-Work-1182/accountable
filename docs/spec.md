@@ -329,7 +329,7 @@ backend/accountable/
   routes/                         meta, organizations, contacts, deals, activities, pipeline, dashboard
 backend/tests/
 frontend/
-  index.html                      with a small inline script that applies the saved mode before the first paint
+  index.html                      links tokens.css and base.css, with a small inline script that applies the saved mode before the first paint
   vite.config.ts, vitest.config.ts, tsconfig.json
   src/
     main.tsx, App.tsx             routes, the query client and the shell
@@ -501,7 +501,7 @@ The list routes return every row, and the tables search, sort and page in the br
 - **Dragging:** a pointer must move 6px before a drag starts, so a click still opens the deal. dnd-kit's keyboard sensor and its screen reader announcements give P9. Cards are memoized so dragging stays smooth at 500 deals.
 - **URL state:** table search, sort, filter and page are read from and written to the query string.
 - **Forms:** one Zod schema per record checks the form. The backend checks again, and its field errors are shown on the same fields.
-- **Mode:** the mode is a `data-theme` attribute on `<html>`, `light` or `dark`. `tokens.css` gives every token its light value on `:root` and its dark value on `:root[data-theme="dark"]`, and sets `color-scheme` to match, so the browser's own dropdowns, date pickers and scrollbars follow too. Nothing outside `tokens.css` names a color. CSS Modules, the Recharts props and the funnel's SVG all use `var(--token)`, so switching mode is one attribute change with no re-render of the charts. The inline script in `index.html` reads `accountable.theme` and sets the attribute before the page draws. `useTheme` keeps it, `localStorage` and the button in step. Sonner's messages are styled from the tokens through Sonner's own CSS variables, so they need no `theme` prop. No new packages are needed.
+- **Mode:** the mode is a `data-theme` attribute on `<html>`, `light` or `dark`. `tokens.css` gives every token its light value on `:root` and its dark value on `:root[data-theme="dark"]`, and sets `color-scheme` to match, so the browser's own dropdowns, date pickers and scrollbars follow too. Nothing outside `tokens.css` names a color. CSS Modules, the Recharts props and the funnel's SVG all use `var(--token)`, so switching mode is one attribute change with no re-render of the charts. The inline script in `index.html` reads `accountable.theme` and sets the attribute before the page draws, and `index.html` links `tokens.css` and `base.css` itself rather than `main.tsx` importing them, so a dark reload doesn't flash white while the JavaScript loads. `useTheme` keeps it, `localStorage` and the button in step. Sonner's messages are styled from the tokens through Sonner's own CSS variables, so they need no `theme` prop. No new packages are needed.
 
 ## Screens
 
@@ -511,7 +511,7 @@ The screens below are described in light mode. Dark mode keeps every layout, siz
 
 A narrow Midnight rail, 76px wide, floats on the page with 12px of space around it and a 16px radius, so there's no line down the edge of the page. At the top is the Accountable mark: a 40px Sea Green rounded square with a Midnight "A", with the full name as its accessible label. Below it are the five sections, each a lucide icon (20px) above a label in Instrument Sans 11/500, Sea Mist: Dashboard (`layout-dashboard`), Pipeline (`columns-3`), Deals (`handshake`), Contacts (`users`), Organizations (`building-2`, with the label split as "Organi-zations"). The current section has a Sea Green tint behind it (16%), a Sea Green icon and a white label. Today's date sits at the foot of the rail in JetBrains Mono 11px, Sea Mist, on two lines.
 
-Just above the date is the **Dark mode** button (N7): a 40px round icon button with a 20px lucide icon in Sea Mist, `moon` in light mode and `sun` in dark mode. Its accessible name is always "Dark mode", with `aria-pressed` set to `true` in dark mode, and it shows "Dark mode" as a tooltip on hover. It has the same hover tint as the section links and the usual focus ring. The rail is Midnight in both modes, so the button looks the same in either. It doesn't move anything else on the rail.
+Just above the date is the **Dark mode** button (N7): a 40px round icon button with a 20px lucide icon in Sea Mist, `moon` in light mode and `sun` in dark mode. Its accessible name is always "Dark mode", with `aria-pressed` set to `true` in dark mode, and it shows "Dark mode" as a tooltip on hover. It has the same hover tint and focus ring as the section links: the usual 2px ring with a 2px offset, in Sea Green rather than Cerulean, which hardly shows on Midnight. The rail is Midnight in both modes, so the button looks the same in either. It doesn't move anything else on the rail.
 
 The content area has 28px padding. Each page starts with its title and its main action on one line.
 
@@ -551,7 +551,7 @@ The main column holds, top to bottom: the summary line, the four figures on one 
 
 The **revenue panel** is `--feature`, Midnight in light mode and black in dark mode, with a white heading, and a note under it in Sea Mist: "This month so far $96,000 · Best month November $183,000". The best month is marked on the line with a Sea Green pill holding its value. The value axis uses round steps with room above the top month, such as $0, $100k and $200k, with grid lines only at those steps.
 
-The **right pane** is a white panel 360px wide, floating with 12px of space like the rail, and as tall as the window. It holds Follow-ups (heading 18/600, a Raspberry tint chip with the overdue count, and the fold button on the right), showing the first 4 overdue and the first 3 for the next 7 days (H7), then Recent activity with its 6 newest entries and **Show all** for the rest (H8). Overdue follow-ups sit on a `--late-tint` block each, with the date in `--alert-text`. Folded, the pane becomes an 84px strip holding the open button, a Raspberry circle with the overdue count over the word "overdue", a pale circle with the count for the next 7 days, and "Follow-ups" written upwards. The fold slides over 200ms.
+The **right pane** is a white panel 360px wide, floating with 12px of space like the rail, and as tall as the window. It holds Follow-ups (heading 18/600, a Raspberry tint chip with the overdue count, and the fold button on the right), showing the first 4 overdue and the first 3 for the next 7 days (H7), then Recent activity with its 6 newest entries and **Show all** for the rest (H8). Overdue follow-ups sit on a `--late-tint` block each, with the date in `--alert-text`. Folded, the pane becomes an 84px strip holding the open button, a `--danger` circle with the overdue count over the word "overdue", a pale circle with the count for the next 7 days, and "Follow-ups" written upwards. The fold slides over 200ms.
 
 The pane appears on the dashboard only. Other pages use the full width.
 
@@ -652,6 +652,7 @@ Every color lives in `frontend/src/theme/tokens.css` and nowhere else. Each toke
 | `--sidebar-ink` | `#CDD8DB` Sea Mist | `#CDD8DB` Sea Mist | Rail text and icons | 8.3:1 |
 | `--feature` | `#073B4C` Midnight | `#000000` | Revenue panel, and the best month's dot | Sea Mist 8.3:1 / 14.44:1 |
 | `--feature-grid` | Sea Mist at 14% | Sea Mist at 14% | Grid lines on the revenue panel | |
+| `--feature-cursor` | Sea Mist at 35% | Sea Mist at 35% | The hover line on the revenue panel | |
 | `--grid` | `#E3EAEC` | `#173540` | Other chart grid lines | |
 
 **Brand colors**
@@ -669,9 +670,9 @@ Every color lives in `frontend/src/theme/tokens.css` and nowhere else. Each toke
 | `--info-text` | `#0D6E8E` | `#4CB8DD` | Cerulean as text, links | 5.77:1 on white, 4.74:1 on its tint / 9.21:1 on black, 7.91:1 on its tint |
 | `--alert` | `#EF476F` Raspberry | the same | Late, overdue | White bold 14px+ only (3.62:1) |
 | `--alert-text` | `#C42850` | `#FF7A98` | Raspberry as text | 5.58:1 on white, 4.56:1 on its tint / 8.49:1 on black, 7.25:1 on its tint and on `--late-tint` |
-| `--danger` | `#C42850` | the same | Delete buttons, with white text | 5.58:1 |
+| `--danger` | `#C42850` | the same | Every Raspberry fill with small white text: the Late chip, the connection banner, the folded pane's overdue badge and delete buttons. `--alert-text` gets lighter in dark mode, so it's never a fill | 5.58:1 |
 | `--danger-hover` | `#A91F43` | the same | Delete buttons on hover | 7.08:1 |
-| `--won` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Won fills and meters | |
+| `--won` | `#073B4C` Midnight | `#CDD8DB` Sea Mist | Won fills and meters. Not the revenue panel, which is `--feature` | |
 | `--won-ink` | `#CDD8DB` Sea Mist | `#073B4C` Midnight | Text on `--won` | 8.3:1 |
 | `--lost` | `#9DB0B6` | the same | Lost. `--fill-ink` text | 5.36:1. The fill is 2.25:1 on white / 9.32:1 on black |
 | `--late-tint` | `#FDECF1` | `#2B0D14` | Late cards, overdue follow-ups | Midnight 10.61:1 / Sea Mist 12.34:1 |
@@ -693,6 +694,7 @@ The dark tints are `--tint-primary` `#01271D`, `--tint-secondary` `#2E230C`, `--
 | `--scrim` | Midnight at 28% | Black at 55% | Behind the form panel and dialogs |
 | `--shadow-lift`, `--shadow-panel`, `--shadow-tip` | Midnight at 20%, 22%, 16% | Black at 50%, 60%, 45% | Dragged card, form panel and dialogs, tooltips |
 | `--scrollbar` | Midnight at 22% | Sea Mist at 22% | Thin scrollbars on the dashboard |
+| `--message-bg`, `--message-border`, `--message-text` | `#FFFFFF`, `hsl(0, 0%, 93%)`, `hsl(0, 0%, 9%)`, Sonner's own defaults | `--raised`, `--pill-edge`, `--ink` | Messages (Sonner), passed to its `--normal-bg`, `--normal-border` and `--normal-text` |
 
 `tokens.css` also sets `color-scheme: light` or `dark`, so the browser's own controls match the mode.
 
@@ -865,7 +867,7 @@ ESLint needs TypeScript's JavaScript API, which TypeScript 7 doesn't have, so th
 - First start, and an emptied database staying empty after a restart
 - The security checks: a foreign host and a non-JSON body are refused
 
-**Frontend (Vitest):** money and date formatting, including dates near midnight; the greeting; search ignoring case and accents; `useToday` rolling over at midnight; the API client telling a backend error from a lost connection; the table's search, sort and paging; the deal form's stage behavior (F7); board totals against the shared cases; card moves and putting back one failed move; the funnel's shapes; the revenue axis steps; the side pane's fold and memory; and the mode: light by default, the Dark mode button's name, icon and `aria-pressed`, the choice stored and read back, and anything unreadable or odd in `localStorage` falling back to light.
+**Frontend (Vitest):** money and date formatting, including dates near midnight; the greeting; search ignoring case and accents; `useToday` rolling over at midnight; the API client telling a backend error from a lost connection; the table's search, sort and paging; the deal form's stage behavior (F7); board totals against the shared cases; card moves and putting back one failed move; the funnel's shapes; the revenue axis steps; the side pane's fold and memory; and the mode: light by default, the Dark mode button's name, icon and `aria-pressed`, the choice stored and read back from the `data-theme` attribute, a failed write still switching, every color living in `tokens.css`, and the token contrast pairs in both modes. Odd or unreadable `localStorage` is handled by the inline script in `index.html`, so `e2e/theme.spec.ts` proves that part.
 
 **End to end (Playwright Test)**, with the installed Chrome:
 

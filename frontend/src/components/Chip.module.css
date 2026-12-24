@@ -10,8 +10,8 @@
 }
 
 .late {
-  background: var(--alert-text);
-  color: #fff;
+  background: var(--danger);
+  color: var(--on-strong);
   font-weight: 700;
   font-size: 11px;
   line-height: 16px;
@@ -56,7 +56,7 @@
 }
 .lost {
   background: var(--lost);
-  color: var(--ink);
+  color: var(--fill-ink);
 }
 
 /* Contact status uses the brand's trio. */

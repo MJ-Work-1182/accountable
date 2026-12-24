@@ -13,7 +13,7 @@
   transform: translate(-50%, -50%);
   width: 440px;
   max-width: calc(100vw - 32px);
-  background: var(--panel);
+  background: var(--raised);
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-panel);
   padding: 22px 24px 20px;

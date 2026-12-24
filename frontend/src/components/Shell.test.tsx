@@ -54,6 +54,17 @@ describe("Shell", () => {
     expect(screen.getByRole("link", { name: "Dashboard" })).not.toHaveAttribute("aria-current");
   });
 
+  it("has the Dark mode button at the foot of the rail, between the sections and the date (N7)", () => {
+    renderShell();
+    const sections = screen.getByRole("navigation", { name: "Sections" });
+    const toggle = screen.getByRole("button", { name: "Dark mode" });
+    const date = document.querySelector("time")!;
+
+    expect(sections.compareDocumentPosition(toggle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(toggle.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(toggle.parentElement).toBe(sections.parentElement);
+  });
+
   it("checks for the backend every few seconds while it's out of reach, and refreshes everything once it's back (N5)", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));

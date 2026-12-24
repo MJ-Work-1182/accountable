@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Building2, Columns3, Handshake, LayoutDashboard, Users } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { Toaster } from "sonner";
 import { api, useConnectionLost } from "../lib/api";
@@ -10,6 +10,7 @@ import { ConnectionBanner } from "./ConnectionBanner";
 import { DeleteProvider } from "./ConfirmDelete";
 import { FormProvider } from "./Forms";
 import styles from "./Shell.module.css";
+import { ThemeToggle } from "./ThemeToggle";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
@@ -18,6 +19,14 @@ const SECTIONS = [
   { to: "/contacts", label: "Contacts", icon: Users },
   { to: "/organizations", label: "Organi\u00ADzations", name: "Organizations", icon: Building2 },
 ];
+
+// Sonner sets its own colors in a stylesheet it adds at runtime. An inline style beats it,
+// so messages follow the mode through the --message-* tokens.
+const MESSAGE_COLORS = {
+  "--normal-bg": "var(--message-bg)",
+  "--normal-border": "var(--message-border)",
+  "--normal-text": "var(--message-text)",
+} as CSSProperties;
 
 /** While the backend is out of reach, check every few seconds, and refresh everything once it's back. */
 function useReconnect() {
@@ -62,6 +71,7 @@ export function Shell() {
                 </NavLink>
               ))}
             </nav>
+            <ThemeToggle />
             <div className={styles.date}>
               <time dateTime={today}>
                 {day}
@@ -77,7 +87,7 @@ export function Shell() {
             </div>
           </div>
         </div>
-        <Toaster position="bottom-center" toastOptions={{ duration: 5000 }} />
+        <Toaster position="bottom-center" toastOptions={{ duration: 5000 }} style={MESSAGE_COLORS} />
       </DeleteProvider>
     </FormProvider>
   );
